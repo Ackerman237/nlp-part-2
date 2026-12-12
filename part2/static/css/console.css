@@ -1003,25 +1003,23 @@ body.panel-out-of-scope .ep-fab {
   position: relative;
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 20px;
+  align-items: center;
+  gap: 24px;
   flex-wrap: wrap;
 }
 
 .result-label-wrap {
-  position: static;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  max-width: 100%;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 320px;
 }
 
-.result-label-wrap > .stamp-slam {
-  position: absolute;
-  top: -8px;
-  right: 0;
-  z-index: 3;
+.result-headline-row > .stamp-slam {
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .result-label {
@@ -1080,7 +1078,7 @@ body.panel-out-of-scope .ep-fab {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin-left: auto;
+  margin-left: 0;
   flex-shrink: 0;
 }
 

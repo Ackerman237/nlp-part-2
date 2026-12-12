@@ -188,15 +188,6 @@ export function renderTurnsList(container, turns, { onRetryExplain, onRetryTurn,
       labelEl.className = `result-label ${animatePredict ? "anim-label" : ""}`;
       labelEl.textContent = pred.label;
 
-      const stamp = createStampSlam({
-        title: pred.low_confidence ? "PERLU DICEK" : STRINGS.stampTitle,
-        sub: `${pred.label} · ${STRINGS.modelNames[pred.model]}`,
-        tone: resolveStampTone(pred.label, { lowConfidence: pred.low_confidence }),
-        animate: animatePredict,
-      });
-
-      labelWrap.append(labelEl, stamp);
-
       const probWrap = document.createElement("div");
       probWrap.className = "result-prob-wrap";
 
@@ -209,7 +200,16 @@ export function renderTurnsList(container, turns, { onRetryExplain, onRetryTurn,
       pill.textContent = pred.low_confidence ? STRINGS.ragu : STRINGS.yakin;
 
       probWrap.append(probNum, pill);
-      headlineRow.append(labelWrap, probWrap);
+
+      const stamp = createStampSlam({
+        title: pred.low_confidence ? "PERLU DICEK" : STRINGS.stampTitle,
+        sub: `${pred.label} · ${STRINGS.modelNames[pred.model]}`,
+        tone: resolveStampTone(pred.label, { lowConfidence: pred.low_confidence }),
+        animate: animatePredict,
+      });
+
+      labelWrap.append(labelEl, probWrap);
+      headlineRow.append(labelWrap, stamp);
       resultBlock.appendChild(headlineRow);
 
       if (pred.low_confidence && pred.probs.length > 1) {
