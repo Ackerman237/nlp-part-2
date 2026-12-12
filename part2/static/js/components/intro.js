@@ -154,7 +154,7 @@ function typeIntoElement(el, fullText, activeTimers) {
   activeTimers.push(window.setTimeout(tick, 60));
 }
 
-export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
+export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}) {
   const root = document.getElementById("muat");
   if (!root) return null;
 
@@ -175,8 +175,9 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
     return null;
   }
 
+  let currentExamples = examples;
   let sampleText =
-    examples?.per_label?.Infrastruktur?.[0] ||
+    currentExamples?.per_label?.Infrastruktur?.[0] ||
     "Aplikasinya keren banget, bisa bantu aku buat bikin laporan jalan rusak nasional ataupun provinsi.";
 
   let step = 0;
@@ -274,7 +275,7 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
 
   root.append(glowOrb, crowdLayer, progressTrack, topbar, stage, bottom);
 
-  function closeIntro() {
+  function closeIntro({ skipHeroFocus = false, afterClose } = {}) {
     clearTypingTimers();
     destroyCrowd();
     try {
@@ -291,10 +292,14 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
     setTimeout(() => {
       root.hidden = true;
       if (onClose) onClose();
-      const heroTitle = document.getElementById("hero-title");
-      if (heroTitle) {
-        heroTitle.setAttribute("tabindex", "-1");
-        heroTitle.focus();
+      if (afterClose) {
+        afterClose();
+      } else if (!skipHeroFocus) {
+        const heroTitle = document.getElementById("hero-title");
+        if (heroTitle) {
+          heroTitle.setAttribute("tabindex", "-1");
+          heroTitle.focus();
+        }
       }
     }, 250);
   }
@@ -376,7 +381,7 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
       compWrap.className = "intro-composer-wrap";
       const compCap = document.createElement("p");
       compCap.className = "intro-composer-caption";
-      compCap.textContent = "Satu kalimat. Dua model. Lima bidang.";
+      compCap.textContent = "Shortcut langsung ke demo · klik Proses → untuk langsung uji";
 
       const compBox = document.createElement("div");
       compBox.className = "intro-composer-box";
@@ -395,34 +400,65 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
       caretEl.setAttribute("aria-hidden", "true");
       compPrompt.append(thingEl, caretEl);
 
+      const phrases = [
+        {
+          short: "jalan berlubang di depan sekolah",
+          cat: "Infrastruktur",
+          fallback: "Aplikasinya keren banget, bisa bantu aku buat bikin laporan jalan rusak nasional ataupun provinsi.",
+        },
+        {
+          short: "antrean puskesmas terlalu lama",
+          cat: "Kesehatan",
+          fallback: "Mohon perbaikan layanan antrean puskesmas karena pasien harus menunggu terlalu lama sejak pagi.",
+        },
+        {
+          short: "pengurusan KTP masih lambat",
+          cat: "Pelayanan Administrasi",
+          fallback: "Proses pengurusan KTP di kelurahan masih lambat dan sistem antrean online sering error.",
+        },
+        {
+          short: "beasiswa siswa belum cair",
+          cat: "Pendidikan",
+          fallback: "Kami menanyakan bagaimana kejelasan pencairan dana beasiswa siswa sekolah yang sudah diajukan.",
+        },
+        {
+          short: "bus trans kota sering telat",
+          cat: "Transportasi Publik",
+          fallback: "Jadwal kedatangan bus trans kota di halte sering terlambat dan armadanya kurang saat jam berangkat kerja.",
+        },
+      ];
+      let ti = 0;
+      let ci = phrases[0].short.length;
+      let deleting = false;
+      thingEl.textContent = phrases[0].short;
+
+      const runShortcut = (e) => {
+        e.stopPropagation();
+        const item = phrases[ti];
+        const chosen = currentExamples?.per_label?.[item.cat]?.[0] || item.fallback;
+        closeIntro({
+          skipHeroFocus: true,
+          afterClose: () => {
+            if (onShortcut) onShortcut(chosen);
+          },
+        });
+      };
+
+      compBox.addEventListener("click", runShortcut);
+
       const compGo = document.createElement("button");
       compGo.type = "button";
       compGo.className = "intro-composer-go";
       compGo.textContent = "Proses →";
-      compGo.addEventListener("click", (e) => {
-        e.stopPropagation();
-        goNext();
-      });
+      compGo.addEventListener("click", runShortcut);
 
       compRow.append(compPrompt, compGo);
       compBox.append(compBorder, compRow);
       compWrap.append(compCap, compBox);
 
-      const phrases = [
-        "jalan berlubang di depan sekolah",
-        "antrean puskesmas terlalu lama",
-        "pengurusan KTP masih lambat",
-        "beasiswa siswa belum cair",
-        "bus trans kota sering telat",
-      ];
-      let ti = 0;
-      let ci = phrases[0].length;
-      let deleting = false;
-      thingEl.textContent = phrases[0];
-
       if (!prefersReducedMotion()) {
         composerInterval = window.setInterval(() => {
-          const word = phrases[ti];
+          const word = phrases[ti].short;
           if (!deleting) {
             ci += 1;
             if (ci > word.length) {
@@ -621,6 +657,7 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
 
   return {
     updateExamples(nextExamples) {
+      currentExamples = nextExamples;
       if (nextExamples?.per_label?.Infrastruktur?.[0]) {
         sampleText = nextExamples.per_label.Infrastruktur[0];
         if (step === 0 || step === 1) renderStep();

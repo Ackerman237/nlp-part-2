@@ -425,6 +425,11 @@ async function init() {
   const introCtrl = initIntro({
     examples: store.examples,
     onClose: () => initHeroTyping(),
+    onShortcut: (text) => {
+      if (!text) return;
+      promptInput.fillExample(text);
+      handleSubmit(text);
+    },
   });
 
   try {
