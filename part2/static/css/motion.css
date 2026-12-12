@@ -286,7 +286,7 @@
   --stamp-color: #fbbf24;
   --stamp-glow: rgba(251, 191, 36, 0.44);
   position: relative;
-  width: clamp(150px, 18vw, 200px);
+  width: clamp(176px, 20vw, 224px);
   aspect-ratio: 48 / 16;
   flex-shrink: 0;
   color: var(--stamp-color);

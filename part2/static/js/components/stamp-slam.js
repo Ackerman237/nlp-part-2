@@ -50,17 +50,17 @@ export function createStampSlam({
     <svg class="stamp-slam-cap" viewBox="0 0 480 160">
       <defs>
         <filter id="${filterId}" x="-5%" y="-10%" width="110%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="n"/>
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" result="g"/>
-          <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -5 0 0 0 3.8" result="m"/>
+          <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="7" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="g"/>
+          <feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 3.9" result="m"/>
           <feComposite in="g" in2="m" operator="in"/>
         </filter>
       </defs>
       <g filter="url(#${filterId})" fill="none" stroke="currentColor">
         <rect x="6" y="6" width="468" height="148" rx="8" stroke-width="10"/>
         <rect x="22" y="22" width="436" height="116" rx="3" stroke-width="3"/>
-        <text x="240" y="92" text-anchor="middle" textLength="380" lengthAdjust="spacingAndGlyphs" fill="currentColor" stroke="none" font-size="40" font-weight="900" letter-spacing="5">${title}</text>
-        <text x="240" y="124" text-anchor="middle" fill="currentColor" stroke="none" font-size="16" font-weight="700" letter-spacing="6">${cleanSub}</text>
+        <text x="240" y="90" text-anchor="middle" textLength="380" lengthAdjust="spacingAndGlyphs" fill="currentColor" stroke="none" font-size="40" font-weight="900" letter-spacing="5">${title}</text>
+        <text x="240" y="124" text-anchor="middle" ${cleanSub.length > 20 ? 'textLength="360" lengthAdjust="spacingAndGlyphs"' : ""} fill="currentColor" stroke="none" font-size="16" font-weight="700" letter-spacing="4">${cleanSub}</text>
       </g>
     </svg>
     ${

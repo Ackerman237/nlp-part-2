@@ -1002,15 +1002,18 @@ body.panel-out-of-scope .ep-fab {
 .result-headline-row {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   gap: 24px;
   flex-wrap: wrap;
 }
 
 .result-label-wrap {
   position: relative;
-  display: inline-block;
-  padding-right: 120px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-right: 0;
   max-width: 100%;
 }
 
@@ -1018,8 +1021,8 @@ body.panel-out-of-scope .ep-fab {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(44px, 6.2vw, 88px);
-  line-height: 0.94;
+  font-size: clamp(32px, 4.4vw, 58px);
+  line-height: 0.98;
   letter-spacing: -0.03em;
   text-transform: uppercase;
   color: var(--console-text);
@@ -1071,12 +1074,13 @@ body.panel-out-of-scope .ep-fab {
   align-items: baseline;
   gap: 12px;
   margin-left: auto;
+  flex-shrink: 0;
 }
 
 .result-prob {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(40px, 5.5vw, 72px);
+  font-size: clamp(32px, 3.8vw, 52px);
   line-height: 0.95;
   font-variant-numeric: tabular-nums;
   color: var(--console-text);
