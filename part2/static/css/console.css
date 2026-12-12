@@ -298,6 +298,182 @@
   }
 }
 
+/* ------------------------------------------------------------------
+   Leaderboard Podium & Rankings
+------------------------------------------------------------------ */
+
+.lb-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lb-sub {
+  font-size: 12px;
+  color: var(--grey);
+}
+
+.lb-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+
+.lb-podium-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.lb-podium-card {
+  padding: 12px 12px 10px;
+  border-radius: 12px 12px 4px 4px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+
+:root[data-theme="light"] .lb-podium-card {
+  background: rgba(15, 23, 42, 0.02);
+}
+
+.lb-podium-slot.is-rank-1 .lb-podium-card {
+  border-color: var(--accent);
+  background: rgba(46, 71, 255, 0.08);
+}
+
+.lb-rank-badge {
+  align-self: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--grey);
+}
+
+:root[data-theme="light"] .lb-rank-badge {
+  background: rgba(15, 23, 42, 0.07);
+}
+
+.lb-rank-badge.is-rank-1 {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.lb-podium-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.lb-podium-score {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-podium-slot.is-rank-1 .lb-podium-score {
+  font-size: 24px;
+  color: var(--accent-text);
+}
+
+.lb-podium-step {
+  border-radius: 0 0 8px 8px;
+  border: 1px solid var(--hairline);
+  border-top: none;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme="light"] .lb-podium-step {
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.lb-podium-step.is-rank-1 {
+  height: 36px;
+  border-color: var(--accent);
+  background: rgba(46, 71, 255, 0.16);
+}
+
+.lb-podium-step.is-rank-2 {
+  height: 22px;
+}
+
+.lb-podium-step.is-rank-3 {
+  height: 12px;
+}
+
+.lb-rank-row {
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+
+.lb-rank-row.is-top {
+  background: rgba(46, 71, 255, 0.06);
+  border-color: rgba(46, 71, 255, 0.22);
+}
+
+.lb-row-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lb-row-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--grey);
+}
+
+:root[data-theme="light"] .lb-row-num {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.lb-row-num.is-top {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .lb-podium {
+    gap: 8px;
+  }
+
+  .lb-podium-card {
+    padding: 10px 6px 8px;
+  }
+
+  .lb-podium-name {
+    font-size: 11px;
+  }
+
+  .lb-podium-score,
+  .lb-podium-slot.is-rank-1 .lb-podium-score {
+    font-size: 16px;
+  }
+}
+
 .console-section {
   padding: 16px 0 64px;
 }
