@@ -377,7 +377,6 @@ function initTopbarNavigation() {
 
 async function init() {
   initTheme();
-  initHeroTyping();
   initScrollProgress();
   initMarquee();
   renderTeamSection(document.getElementById("team-grid-root"));
@@ -423,7 +422,10 @@ async function init() {
     renderConsole();
   });
 
-  const introCtrl = initIntro({ examples: store.examples });
+  const introCtrl = initIntro({
+    examples: store.examples,
+    onClose: () => initHeroTyping(),
+  });
 
   try {
     const [modelsRes, examplesRes, metricsRes] = await Promise.all([

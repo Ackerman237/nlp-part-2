@@ -29,7 +29,7 @@ function previewBiLSTMTokens(text) {
     .map((w) => stemRules[w] || w);
 }
 
-export function initIntro({ examples, onModelsUpdate } = {}) {
+export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
   const root = document.getElementById("muat");
   if (!root) return;
 
@@ -46,6 +46,7 @@ export function initIntro({ examples, onModelsUpdate } = {}) {
 
   if (forceHide || (alreadySeen && !forceShow)) {
     root.hidden = true;
+    if (onClose) onClose();
     return;
   }
 
@@ -122,6 +123,7 @@ export function initIntro({ examples, onModelsUpdate } = {}) {
     document.removeEventListener("keydown", onKeyDown);
     setTimeout(() => {
       root.hidden = true;
+      if (onClose) onClose();
       const heroTitle = document.getElementById("hero-title");
       if (heroTitle) {
         heroTitle.setAttribute("tabindex", "-1");
