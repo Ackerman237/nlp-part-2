@@ -612,7 +612,7 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
 
         const stamp = createStampSlam({
           title: "TERKLASIFIKASI",
-          sub: "KELOMPOK 6",
+          sub: predictResult.label,
           tone: resolveStampTone(predictResult.label, { lowConfidence: predictResult.low_confidence }),
           animate: true,
         });

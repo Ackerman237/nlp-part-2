@@ -190,7 +190,7 @@ export function renderTurnsList(container, turns, { onRetryExplain, onRetryTurn,
 
       const stamp = createStampSlam({
         title: pred.low_confidence ? "PERLU DICEK" : STRINGS.stampTitle,
-        sub: STRINGS.modelNames[pred.model],
+        sub: `${pred.label} · ${STRINGS.modelNames[pred.model]}`,
         tone: resolveStampTone(pred.label, { lowConfidence: pred.low_confidence }),
         animate: animatePredict,
       });
