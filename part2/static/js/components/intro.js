@@ -407,7 +407,7 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
       compWrap.className = "intro-composer-wrap";
       const compCap = document.createElement("p");
       compCap.className = "intro-composer-caption";
-      compCap.textContent = "Shortcut langsung ke demo · klik Proses → untuk langsung uji";
+      compCap.textContent = "Tulis komentar langsung di sini atau klik Proses → untuk uji contoh";
 
       const compBox = document.createElement("div");
       compBox.className = "intro-composer-box";
@@ -419,12 +419,30 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
       compRow.className = "intro-composer-row";
       const compPrompt = document.createElement("div");
       compPrompt.className = "intro-composer-prompt";
-      compPrompt.append("Klasifikasikan: ");
+
+      const compPrefix = document.createElement("span");
+      compPrefix.className = "intro-composer-prefix";
+      compPrefix.textContent = "Klasifikasikan:";
+
+      const inputWrap = document.createElement("div");
+      inputWrap.className = "intro-composer-input-wrap";
+
+      const compInput = document.createElement("input");
+      compInput.type = "text";
+      compInput.className = "intro-composer-input";
+      compInput.setAttribute("aria-label", "Tulis komentar warga untuk langsung diklasifikasikan");
+      compInput.autocomplete = "off";
+
+      const ghostWrap = document.createElement("span");
+      ghostWrap.className = "intro-composer-ghost";
+      ghostWrap.setAttribute("aria-hidden", "true");
       const thingEl = document.createElement("b");
       const caretEl = document.createElement("span");
       caretEl.className = "intro-caret";
-      caretEl.setAttribute("aria-hidden", "true");
-      compPrompt.append(thingEl, caretEl);
+      ghostWrap.append(thingEl, caretEl);
+
+      inputWrap.append(compInput, ghostWrap);
+      compPrompt.append(compPrefix, inputWrap);
 
       const phrases = [
         {
@@ -458,10 +476,21 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
       let deleting = false;
       thingEl.textContent = phrases[0].short;
 
+      const syncGhostVisibility = () => {
+        const hasVal = compInput.value.length > 0;
+        const isFocused = document.activeElement === compInput;
+        ghostWrap.hidden = hasVal || isFocused;
+      };
+
+      compInput.addEventListener("focus", syncGhostVisibility);
+      compInput.addEventListener("blur", syncGhostVisibility);
+      compInput.addEventListener("input", syncGhostVisibility);
+
       const runShortcut = (e) => {
         e.stopPropagation();
+        const typed = compInput.value.trim();
         const item = phrases[ti];
-        const chosen = currentExamples?.per_label?.[item.cat]?.[0] || item.fallback;
+        const chosen = typed || currentExamples?.per_label?.[item.cat]?.[0] || item.fallback;
         closeIntro({
           skipHeroFocus: true,
           afterClose: () => {
@@ -470,7 +499,19 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
         });
       };
 
-      compBox.addEventListener("click", runShortcut);
+      compInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          runShortcut(e);
+        }
+      });
+
+      compBox.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!e.target.closest("button")) {
+          compInput.focus();
+        }
+      });
 
       const compGo = document.createElement("button");
       compGo.type = "button";
@@ -484,6 +525,7 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
 
       if (!prefersReducedMotion()) {
         composerInterval = window.setInterval(() => {
+          if (compInput.value.length > 0 || document.activeElement === compInput) return;
           const word = phrases[ti].short;
           if (!deleting) {
             ci += 1;
@@ -658,7 +700,10 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
     if (e.key === "Escape") {
       e.preventDefault();
       closeIntro();
-    } else if (e.key === "ArrowRight" || e.key === " ") {
+      return;
+    }
+    if (e.target.closest("input, textarea")) return;
+    if (e.key === "ArrowRight" || e.key === " ") {
       if (document.activeElement?.tagName === "BUTTON" && e.key === " ") return;
       e.preventDefault();
       goNext();
@@ -669,7 +714,7 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
   }
 
   stage.addEventListener("click", (e) => {
-    if (e.target.closest("button, a")) return;
+    if (e.target.closest("button, a, input, textarea, .intro-composer-box")) return;
     goNext();
   });
   nextBtn.addEventListener("click", goNext);

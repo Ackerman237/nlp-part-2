@@ -706,9 +706,52 @@ body.intro-active .ep-panel {
 .intro-composer-prompt {
   min-width: 0;
   flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 15px;
   line-height: 1.4;
   color: var(--grey);
+}
+
+.intro-composer-prefix {
+  flex-shrink: 0;
+}
+
+.intro-composer-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.intro-composer-input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 4px 0;
+}
+
+.intro-composer-ghost {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.intro-composer-ghost[hidden] {
+  display: none;
 }
 
 .intro-composer-prompt b {
