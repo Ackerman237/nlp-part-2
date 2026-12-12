@@ -1,4 +1,4 @@
-import { formatMetric, formatPercent } from "../format.js";
+import { formatDecimalId, formatMetric, formatPercent } from "../format.js";
 import { createSlidingNumber, updateSlidingNumber } from "./sliding-number.js";
 
 const SHORT_LABELS = {
@@ -234,8 +234,11 @@ export function initPerformanceSection(metrics) {
           cell.textContent = String(val);
           cell.title = `Asli: ${rowLabel} → Prediksi: ${colLabel} (${val})`;
           if (ratio > 0) {
-            cell.style.backgroundColor = `rgba(43, 68, 255, ${(0.08 + ratio * 0.72).toFixed(2)})`;
-            if (ratio > 0.55) cell.style.color = "#FFFFFF";
+            const alpha = 0.08 + ratio * 0.78;
+            cell.style.backgroundColor = `rgba(43, 68, 255, ${alpha.toFixed(2)})`;
+            cell.style.color = ratio >= 0.45 ? "#FFFFFF" : "var(--ink)";
+          } else {
+            cell.style.color = "var(--grey)";
           }
 
           cell.addEventListener("mouseenter", () => {
@@ -286,20 +289,38 @@ export function initPerformanceSection(metrics) {
     movePill(active, false);
   });
 
-  // Comparison Table
+  // Dynamic Latency Header based on actual measured device in metrics.json
+  const latencyHeader = document.getElementById("latency-col-header");
+  if (latencyHeader) {
+    const models = Object.values(metrics.models || {});
+    const hasGpu = models.some((m) => typeof m.latency_ms_gpu === "number");
+    const hasCpu = models.some((m) => typeof m.latency_ms_cpu === "number");
+    const gpuName = models.find((m) => m.gpu)?.gpu || "";
+    const shortGpu = gpuName.includes("RTX 3050") ? "RTX 3050" : gpuName ? "GPU" : "GPU";
+    if (hasGpu) {
+      latencyHeader.textContent = `Latensi (${shortGpu})`;
+    } else if (hasCpu) {
+      latencyHeader.textContent = "Latensi (CPU)";
+    } else {
+      latencyHeader.textContent = "Latensi";
+    }
+  }
+
+  // Comparison Table (2 decimals for percentages, id-ID comma format for all numbers)
   compareBody.replaceChildren();
   const order = ["part1_reported", "part1_retrained", "bilstm", "indobert"];
   order.forEach((key) => {
     const m = metrics.models[key];
     if (!m) return;
     const tr = document.createElement("tr");
+    const lat = m.latency_ms_gpu ?? m.latency_ms_cpu;
     const cells = [
       m.name || key,
-      formatMetric(m.accuracy),
-      typeof m.f1_macro === "number" ? formatMetric(m.f1_macro) : "-",
-      typeof m.train_seconds === "number" && m.train_seconds > 0 ? `${m.train_seconds} dtk` : "-",
-      typeof m.size_mb === "number" && m.size_mb > 0 ? `${m.size_mb} MB` : "-",
-      typeof (m.latency_ms_gpu ?? m.latency_ms_cpu) === "number" ? `${m.latency_ms_gpu ?? m.latency_ms_cpu} ms` : "-",
+      formatMetric(m.accuracy, 2),
+      typeof m.f1_macro === "number" ? formatMetric(m.f1_macro, 2) : "-",
+      typeof m.train_seconds === "number" && m.train_seconds > 0 ? `${formatDecimalId(m.train_seconds, 2)} dtk` : "-",
+      typeof m.size_mb === "number" && m.size_mb > 0 ? `${formatDecimalId(m.size_mb, 2)} MB` : "-",
+      typeof lat === "number" ? `${formatDecimalId(lat, 1)} ms` : "-",
     ];
     cells.forEach((text) => {
       const td = document.createElement("td");

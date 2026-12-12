@@ -1,4 +1,5 @@
 import { ApiError, explainComment, fetchModels, predictComment } from "./api.js";
+import { prefersReducedMotion } from "./format.js";
 import { initHeroTyping } from "./components/hero-type.js";
 import { initModelChip } from "./components/model-chip.js";
 import { initPerformanceSection, renderHowItWorks } from "./components/performance.js";
@@ -31,6 +32,8 @@ const epPanel = document.getElementById("ep-panel");
 const epMinBtn = document.getElementById("ep-min-btn");
 const epHistoryWrap = document.getElementById("ep-history-wrap");
 const epHistoryList = document.getElementById("ep-history-list");
+const emptyExampleChipsWrap = document.getElementById("empty-example-chips");
+const emptyWriteBtn = document.getElementById("empty-write-btn");
 
 const PANEL_STORAGE_KEY = "nlp_part2_panel_open";
 const THEME_STORAGE_KEY = "nlp_part2_theme";
@@ -47,13 +50,16 @@ function loadPanelState() {
   } catch {
     // Ignore storage errors
   }
-  return window.innerWidth >= 768;
+  return window.innerWidth >= 1280;
 }
 
 function setPanelExpanded(expanded, { save = true } = {}) {
   if (!epPanel || !epFab) return;
+  const outOfScope = document.body.classList.contains("panel-out-of-scope");
   epPanel.classList.toggle("is-minimized", !expanded);
+  epPanel.inert = outOfScope || !expanded;
   epFab.hidden = expanded;
+  epFab.inert = outOfScope || expanded;
   epFab.setAttribute("aria-expanded", String(expanded));
   document.body.classList.toggle("panel-expanded", expanded);
   if (save) {
@@ -63,6 +69,17 @@ function setPanelExpanded(expanded, { save = true } = {}) {
       // Ignore storage errors
     }
   }
+}
+
+function openPanelAndFocus() {
+  setPanelExpanded(true);
+  document.getElementById("coba")?.scrollIntoView({
+    behavior: prefersReducedMotion() ? "auto" : "smooth",
+    block: "start",
+  });
+  setTimeout(() => {
+    document.getElementById("comment-input")?.focus();
+  }, 60);
 }
 
 function initTheme() {
@@ -138,7 +155,11 @@ function initPanelVisibilityObserver() {
         if (entry.isIntersecting) visibleSet.add(entry.target);
         else visibleSet.delete(entry.target);
       });
-      document.body.classList.toggle("panel-out-of-scope", visibleSet.size > 0);
+      const outOfScope = visibleSet.size > 0;
+      document.body.classList.toggle("panel-out-of-scope", outOfScope);
+      const isExpanded = document.body.classList.contains("panel-expanded");
+      if (epPanel) epPanel.inert = outOfScope || !isExpanded;
+      if (epFab) epFab.inert = outOfScope || isExpanded;
     },
     { threshold: 0.05 }
   );
@@ -214,7 +235,7 @@ async function handleSubmit({ text, model, explainMode }) {
   promptInput.clearError();
   if (activeController) activeController.abort();
 
-  if (window.innerWidth < 768) {
+  if (window.innerWidth < 1280) {
     setPanelExpanded(false, { save: false });
   }
 
@@ -244,6 +265,10 @@ async function handleSubmit({ text, model, explainMode }) {
   store.turns.push(turn);
   if (store.turns.length > 20) store.turns.shift();
   renderConsole();
+  turnsList.lastElementChild?.scrollIntoView({
+    behavior: prefersReducedMotion() ? "auto" : "smooth",
+    block: "start",
+  });
 
   try {
     const pred = await predictComment(text, model, controller.signal);
@@ -365,17 +390,23 @@ async function init() {
   initPanelVisibilityObserver();
 
   if (epFab) {
-    epFab.addEventListener("click", () => {
-      setPanelExpanded(true);
-      document.getElementById("comment-input")?.focus();
-    });
+    epFab.addEventListener("click", () => openPanelAndFocus());
   }
   if (epMinBtn) {
     epMinBtn.addEventListener("click", () => setPanelExpanded(false));
   }
+  if (emptyWriteBtn) {
+    emptyWriteBtn.addEventListener("click", () => openPanelAndFocus());
+  }
+  document.querySelectorAll(".nav-cta, .hero-cta").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      openPanelAndFocus();
+    });
+  });
   document.addEventListener("keydown", (e) => {
     const introOpen = document.getElementById("muat")?.hidden === false;
-    if (!introOpen && e.key === "Escape" && epPanel && !epPanel.classList.contains("is-minimized")) {
+    if (!introOpen && !e.defaultPrevented && e.key === "Escape" && epPanel && !epPanel.classList.contains("is-minimized")) {
       setPanelExpanded(false);
     }
   });
@@ -405,9 +436,12 @@ async function init() {
 
     if (navStatusText) {
       const devLabel = store.device === "cuda" ? "GPU" : "CPU";
+      const allReady = (modelsRes.models || []).every((m) => m.ready);
       navStatusText.textContent = modelsRes.fake_mode
         ? "Mode Uji"
-        : `${devLabel} · Siap`;
+        : allReady
+          ? `${devLabel} · Siap`
+          : "Memuat model...";
     }
 
     updateStatusFromModels(modelsRes);
@@ -423,18 +457,24 @@ async function init() {
     store.metrics = metricsRes;
 
     exampleChipsWrap.replaceChildren();
+    if (emptyExampleChipsWrap) emptyExampleChipsWrap.replaceChildren();
     Object.keys(examplesRes.per_label || {}).forEach((label, idx) => {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "example-chip";
-      chip.style.setProperty("--chip-delay", `${idx * 45}ms`);
-      chip.textContent = label;
-      chip.addEventListener("click", () => {
-        const list = examplesRes.per_label[label];
-        const sample = list[Math.floor(Math.random() * list.length)];
-        promptInput.fillExample(sample);
-      });
-      exampleChipsWrap.appendChild(chip);
+      const makeChip = () => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "example-chip";
+        chip.style.setProperty("--chip-delay", `${idx * 45}ms`);
+        chip.textContent = label;
+        chip.addEventListener("click", () => {
+          const list = examplesRes.per_label[label];
+          const sample = list[Math.floor(Math.random() * list.length)];
+          setPanelExpanded(true);
+          promptInput.fillExample(sample);
+        });
+        return chip;
+      };
+      exampleChipsWrap.appendChild(makeChip());
+      if (emptyExampleChipsWrap) emptyExampleChipsWrap.appendChild(makeChip());
     });
 
     renderHowItWorks(examplesRes);

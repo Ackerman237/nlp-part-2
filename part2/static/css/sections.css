@@ -115,6 +115,10 @@
 }
 
 /* Editorial Sections */
+section[id] {
+  scroll-margin-top: 72px;
+}
+
 .editorial-section {
   padding: 64px 0;
   border-top: 1px solid var(--hairline);

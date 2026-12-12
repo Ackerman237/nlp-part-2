@@ -127,10 +127,13 @@ export function initPromptInput({ modelChip, onSubmit, onEscape }) {
       if (!submitBtn.disabled) form.requestSubmit();
     } else if (e.key === "Escape") {
       if (modelChip.isOpen()) {
+        e.preventDefault();
         modelChip.close();
       } else if (!examplePopover.hidden) {
+        e.preventDefault();
         closeExamplePopover();
       } else if (onEscape) {
+        e.preventDefault();
         onEscape();
       }
     }

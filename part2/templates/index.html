@@ -245,8 +245,12 @@
         <div class="container">
           <div id="console-root" class="console">
             <div id="empty-state" class="empty-state">
-              <p class="empty-lead">Tulis satu komentar di panel kiri, atau klik salah satu kategori contoh untuk menguji prediksi Bi-LSTM dan IndoBERT.</p>
+              <p class="empty-lead">Pilih kategori contoh atau klik tombol di bawah untuk mulai mengklasifikasikan komentar warga dengan Bi-LSTM dan IndoBERT.</p>
               <p class="empty-sub">Hasil klasifikasi, confidence chart 5 bidang, kalimat ter-highlight, dan wordcloud pengaruh kata akan muncul di sini.</p>
+              <div class="empty-actions">
+                <button type="button" id="empty-write-btn" class="btn-predict">Tulis komentar</button>
+              </div>
+              <div id="empty-example-chips" class="empty-example-chips"></div>
             </div>
 
             <div id="turns-list" class="turns-list" aria-live="polite"></div>
@@ -299,14 +303,14 @@
                     <th>F1 Macro</th>
                     <th>Training</th>
                     <th>Ukuran</th>
-                    <th>Latensi (RTX 3050)</th>
+                    <th id="latency-col-header">Latensi</th>
                   </tr>
                 </thead>
                 <tbody id="compare-tbody"></tbody>
               </table>
             </div>
             <p class="perf-rationale">
-              TF-IDF + LinearSVC mengabaikan urutan kata, sedangkan Bi-LSTM menangkap konteks berurutan dengan embedding Word2Vec statis. IndoBERT memberi representasi kontekstual yang telah dilatih awal pada korpus bahasa Indonesia berskala besar; angka final diisi setelah training selesai.
+              Pada split yang sama, IndoBERT mencapai akurasi 90,0%, SVM 88,3%, dan Bi-LSTM 85,9%. Dugaan kami, data latih 4.161 komentar belum cukup bagi Bi-LSTM untuk melampaui TF-IDF; ini belum diuji.
             </p>
           </div>
         </div>

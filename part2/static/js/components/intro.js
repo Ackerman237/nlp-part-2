@@ -62,8 +62,14 @@ export function initIntro({ examples, onModelsUpdate } = {}) {
 
   root.replaceChildren();
   root.className = "intro-overlay";
+  root.setAttribute("role", "dialog");
+  root.setAttribute("aria-modal", "true");
+  root.setAttribute("aria-label", "Pengantar Demo Klasifikasi Komentar");
   root.hidden = false;
   document.body.classList.add("intro-active");
+  document.querySelectorAll("header, main, footer, #ep-panel, #ep-fab").forEach((el) => {
+    el.inert = true;
+  });
 
   // Top bar
   const topbar = document.createElement("div");
@@ -109,6 +115,9 @@ export function initIntro({ examples, onModelsUpdate } = {}) {
     }
     root.classList.add("is-closing");
     document.body.classList.remove("intro-active");
+    document.querySelectorAll("header, main, footer").forEach((el) => {
+      el.inert = false;
+    });
     document.removeEventListener("keydown", onKeyDown);
     setTimeout(() => {
       root.hidden = true;

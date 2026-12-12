@@ -16,9 +16,14 @@ export function formatMs(ms) {
   return `${Math.round(ms)} ms`;
 }
 
-export function formatMetric(val) {
+export function formatMetric(val, decimals = 1) {
   if (typeof val !== "number" || Number.isNaN(val)) return "-";
-  return (val * 100).toFixed(1).replace(".", ",") + "%";
+  return (val * 100).toFixed(decimals).replace(".", ",") + "%";
+}
+
+export function formatDecimalId(val, decimals = 2) {
+  if (typeof val !== "number" || Number.isNaN(val)) return "-";
+  return val.toFixed(decimals).replace(".", ",");
 }
 
 export function snippet(text, maxLen = 60) {

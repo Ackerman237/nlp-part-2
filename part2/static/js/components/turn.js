@@ -218,6 +218,11 @@ export function renderTurnsList(container, turns, { onRetryExplain, onToggleColl
         resultBlock.appendChild(createExplainBlock(turn.explain, { animate: animateExplain }));
       }
 
+      const domainNote = document.createElement("p");
+      domainNote.className = "soft-hint";
+      domainNote.textContent = STRINGS.domainNote;
+      resultBlock.appendChild(domainNote);
+
       body.appendChild(resultBlock);
     }
 

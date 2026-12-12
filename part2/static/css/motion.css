@@ -36,7 +36,7 @@
   display: inline-block;
   font-size: 14px;
   font-weight: 600;
-  background: linear-gradient(90deg, var(--on-ink-muted) 0%, var(--on-ink) 50%, var(--on-ink-muted) 100%);
+  background: linear-gradient(90deg, var(--console-muted) 0%, var(--console-text) 50%, var(--console-muted) 100%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
