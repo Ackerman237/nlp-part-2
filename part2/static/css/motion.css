@@ -283,8 +283,8 @@
 
 /* Stamp Slam v2 (Category & Status Ink Stamps) */
 .stamp-slam {
-  --stamp-color: #8593ff;
-  --stamp-glow: rgba(46, 71, 255, 0.48);
+  --stamp-color: #fbbf24;
+  --stamp-glow: rgba(251, 191, 36, 0.44);
   position: relative;
   width: clamp(150px, 18vw, 200px);
   aspect-ratio: 48 / 16;
@@ -335,8 +335,8 @@
 }
 
 :root[data-theme="light"] .stamp-slam {
-  --stamp-color: #2e47ff;
-  --stamp-glow: rgba(46, 71, 255, 0.24);
+  --stamp-color: #b45309;
+  --stamp-glow: rgba(180, 83, 9, 0.24);
 }
 
 :root[data-theme="light"] .stamp-slam[data-tone="infrastruktur"] {
