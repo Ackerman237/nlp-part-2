@@ -4,6 +4,7 @@ import { createConfidenceBars } from "./confidence-bars.js";
 import { createLoadingIndicator } from "./loading.js";
 import { createSlidingNumber } from "./sliding-number.js";
 import { createExplainBlock, createExplainSkeleton } from "./wordcloud.js";
+import { createStampSlam, resolveStampTone } from "./stamp-slam.js";
 
 function createChevronSvg() {
   const ns = "http://www.w3.org/2000/svg";
@@ -106,9 +107,16 @@ export function renderTurnsList(container, turns, { onRetryExplain, onRetryTurn,
 
     if (turn.status === "out_of_domain" || turn.status === "error") {
       const oodBox = document.createElement("div");
-      oodBox.className = "ood-error-card";
+      oodBox.className = "ood-error-card anim-stamp-shake";
       oodBox.setAttribute("role", "alert");
 
+      const topRow = document.createElement("div");
+      topRow.style.display = "flex";
+      topRow.style.justifyContent = "space-between";
+      topRow.style.alignItems = "flex-start";
+      topRow.style.gap = "16px";
+
+      const leftInfo = document.createElement("div");
       const badge = document.createElement("span");
       badge.className = "ood-badge";
       badge.textContent = turn.status === "out_of_domain" ? "Di Luar Topik Layanan" : "Gagal Memproses";
@@ -120,8 +128,17 @@ export function renderTurnsList(container, turns, { onRetryExplain, onRetryTurn,
       const msg = document.createElement("p");
       msg.className = "ood-msg";
       msg.textContent = turn.errorMessage || STRINGS.genericError;
+      leftInfo.append(badge, title, msg);
 
-      oodBox.append(badge, title, msg);
+      const errStamp = createStampSlam({
+        title: turn.status === "out_of_domain" ? "TIDAK SESUAI" : "GAGAL PROSES",
+        sub: turn.status === "out_of_domain" ? "DI LUAR TOPIK" : "COBA LAGI",
+        tone: resolveStampTone(turn.status),
+        animate: true,
+      });
+
+      topRow.append(leftInfo, errStamp);
+      oodBox.appendChild(topRow);
       if (turn.status === "error" && typeof onRetryTurn === "function") {
         const retry = document.createElement("button");
         retry.type = "button";
@@ -133,7 +150,7 @@ export function renderTurnsList(container, turns, { onRetryExplain, onRetryTurn,
       body.appendChild(oodBox);
     } else if (turn.status === "predicting") {
       const resultBlock = document.createElement("div");
-      resultBlock.className = "result-block";
+      resultBlock.className = `result-block ${animatePredict ? "anim-stamp-shake" : ""}`;
       const msgs = turn.loadingModel ? STRINGS.loadingModel : STRINGS.loadingPredict;
       const loader = createLoadingIndicator(msgs, { delayDotsMs: 200, delayRowMs: 120 });
       resultBlock.dataset.hasLoader = "1";
@@ -146,7 +163,7 @@ export function renderTurnsList(container, turns, { onRetryExplain, onRetryTurn,
       turn._predictAnimated = true;
 
       const resultBlock = document.createElement("div");
-      resultBlock.className = "result-block";
+      resultBlock.className = `result-block ${animatePredict ? "anim-stamp-shake" : ""}`;
 
       const metaRow = document.createElement("div");
       metaRow.className = "result-meta-row";
@@ -171,17 +188,12 @@ export function renderTurnsList(container, turns, { onRetryExplain, onRetryTurn,
       labelEl.className = `result-label ${animatePredict ? "anim-label" : ""}`;
       labelEl.textContent = pred.label;
 
-      const stamp = document.createElement("div");
-      stamp.className = `stamp ${pred.low_confidence ? "is-ragu" : ""} ${animatePredict ? "anim-stamp" : ""}`;
-      stamp.setAttribute("aria-hidden", "true");
-      const stampInner = document.createElement("div");
-      stampInner.className = "stamp-inner";
-      stampInner.textContent = STRINGS.stampTitle;
-      const stampSub = document.createElement("span");
-      stampSub.className = "stamp-sub";
-      stampSub.textContent = STRINGS.modelNames[pred.model];
-      stampInner.appendChild(stampSub);
-      stamp.appendChild(stampInner);
+      const stamp = createStampSlam({
+        title: pred.low_confidence ? "PERLU DICEK" : STRINGS.stampTitle,
+        sub: STRINGS.modelNames[pred.model],
+        tone: resolveStampTone(pred.label, { lowConfidence: pred.low_confidence }),
+        animate: animatePredict,
+      });
 
       labelWrap.append(labelEl, stamp);
 

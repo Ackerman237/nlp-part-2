@@ -1,6 +1,7 @@
 import { fetchModels, predictComment } from "../api.js";
 import { formatPercent, prefersReducedMotion } from "../format.js";
 import { renderTeamSection } from "../team.js";
+import { createStampSlam, resolveStampTone } from "./stamp-slam.js";
 
 const INTRO_SESSION_KEY = "nlp_part2_intro_seen";
 
@@ -599,7 +600,7 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
         ensureDecisionLoaded();
       } else {
         const card = document.createElement("div");
-        card.className = "intro-decision-card";
+        card.className = "intro-decision-card anim-stamp-shake";
 
         const top = document.createElement("div");
         top.className = "intro-decision-top";
@@ -609,12 +610,12 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
         typeIntoElement(lbl, `${predictResult.label} · ${formatPercent(predictResult.prob, 1)}`, typingTimers);
         left.appendChild(lbl);
 
-        const stamp = document.createElement("div");
-        stamp.className = "intro-stamp";
-        const stampInner = document.createElement("div");
-        stampInner.className = "intro-stamp-inner";
-        stampInner.textContent = "TERKLASIFIKASI";
-        stamp.appendChild(stampInner);
+        const stamp = createStampSlam({
+          title: "TERKLASIFIKASI",
+          sub: "KELOMPOK 6",
+          tone: resolveStampTone(predictResult.label, { lowConfidence: predictResult.low_confidence }),
+          animate: true,
+        });
         top.append(left, stamp);
 
         const bars = document.createElement("div");
