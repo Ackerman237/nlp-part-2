@@ -1,0 +1,757 @@
+<!DOCTYPE html><html lang="id" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klasifikasi Komentar Layanan Pemerintah — Kelompok 6</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#455AFF',
+        'on-primary': '#FFFFFF',
+        'accent-light': '#7C8BFF',
+        'surface': '#0F1114',
+        'on-surface': '#F6F4EF',
+        'surface-card': '#16191E',
+        'on-surface-card': '#F6F4EF',
+        'surface-muted': '#252930',
+        'on-surface-muted': '#F6F4EF',
+        'on-surface-variant': '#9CA3AF',
+        'outline': '#2A2F37',
+        'ink': '#090A0C',
+        'on-ink': '#F6F4EF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        '4xl': '96px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['72px', { lineHeight: '72px', letterSpacing: '-2px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'display-lg': ['56px', { lineHeight: '58px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .editorial-container { max-width: 1100px; margin-left: auto; margin-right: auto; }
+    .hero-display { font-size: clamp(3rem, 8.05vw, 7.25rem); line-height: 0.9; letter-spacing: -0.04em; }
+    .result-display { font-size: clamp(3rem, 6.5vw, 6rem); line-height: 0.95; letter-spacing: -0.03em; }
+    .stamp-outer { transform: rotate(-5deg); border: 1px solid #7C8BFF; padding: 3px; border-radius: 4px; }
+    .stamp-inner { border: 1px solid #7C8BFF; padding: 4px 10px; border-radius: 2px; }
+  </style>
+</head>
+<body id="top" class="min-h-[1024px] bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Sticky Top Bar -->
+  <header class="sticky top-0 z-20 bg-surface border-b border-outline">
+    <div class="editorial-container px-lg py-md grid grid-cols-12 items-center gap-md">
+      <div class="col-span-4 md:col-span-3">
+        <a href="#top" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-accent-light transition-colors duration-state-change ease-state-change">
+          Kelompok 6
+        </a>
+      </div>
+      <div class="hidden md:block md:col-span-6 text-center">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          Klasifikasi Komentar Layanan Pemerintah
+        </span>
+      </div>
+      <nav aria-label="Navigasi utama" class="col-span-8 md:col-span-3 flex items-center justify-end gap-lg">
+        <a href="#coba" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-accent-light transition-colors duration-state-change ease-state-change">Coba</a>
+        <a href="#cara-kerja" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-accent-light transition-colors duration-state-change ease-state-change">Cara kerja</a>
+        <a href="#tim" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-accent-light transition-colors duration-state-change ease-state-change">Tim</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="editorial-container px-lg pt-2xl pb-xl">
+      <div class="flex flex-col gap-md">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          Mini Project NLP Part 2
+        </p>
+        <h1 class="font-display hero-display uppercase text-on-surface">
+          KLASIFIKASI<br>KOMENTAR<br>LAYANAN PEMERINTAH
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface max-w-prose text-pretty pt-xs">
+          Tulis satu komentar warga. Model menebak bidang layanannya.
+        </p>
+        <div class="pt-xs">
+          <a href="#coba" class="inline-flex items-center gap-sm font-label text-label-lg text-on-surface hover:text-accent-light transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Coba sekarang</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Coba Sendiri + Hasil Section (Full 1100px Container Width) -->
+    <section id="coba" class="pb-3xl">
+      <div class="editorial-container px-lg flex flex-col gap-2xl">
+
+        <!-- Interactive Input Card -->
+        <div class="flex flex-col gap-sm">
+          <!-- COMPONENT: card-action -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card text-on-surface-card border border-outline rounded p-lg md:p-xl flex flex-col gap-lg">
+            <!-- Card Header: MODEL + Dropdown -->
+            <header class="flex items-center justify-between border-b border-outline pb-md">
+              <label for="model-select" data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">
+                MODEL
+              </label>
+              <select id="model-select" class="bg-surface text-on-surface border border-outline rounded pl-md pr-xl py-xs font-label text-label-lg focus:border-primary focus:ring-0 cursor-pointer">
+                <option value="IndoBERT" selected>IndoBERT</option>
+                <option value="Bi-LSTM">Bi-LSTM</option>
+              </select>
+            </header>
+
+            <!-- Textarea -->
+            <div class="flex flex-col gap-md">
+              <label for="comment-input" class="sr-only">Komentar warga</label>
+              <textarea id="comment-input" rows="4" placeholder="Tulis komentar tentang layanan pemerintah..." class="w-full bg-surface-card text-on-surface placeholder:text-on-surface-variant border border-outline rounded p-md font-body text-body-md resize-y focus:border-primary focus:ring-0">Daftar online puskesmas selalu gagal, aplikasinya error terus sebelum jam buka</textarea>
+
+              <!-- Example Chips Row -->
+              <div class="flex flex-col gap-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">
+                  Coba contoh
+                </span>
+                <div class="flex flex-wrap items-center gap-sm" id="example-chips">
+                  <!-- COMPONENT: chip-action -->
+                  <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-category="Infrastruktur" type="button" class="example-chip inline-flex items-center px-md py-xs bg-surface text-on-surface border border-outline rounded font-body text-body-sm transition-colors duration-state-change ease-state-change hover:border-on-surface hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+                    <span data-design-text-token="body-sm">Infrastruktur</span>
+                  </button>
+                  <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-category="Kesehatan" type="button" class="example-chip inline-flex items-center px-md py-xs bg-surface text-on-surface border border-outline rounded font-body text-body-sm transition-colors duration-state-change ease-state-change hover:border-on-surface hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+                    <span data-design-text-token="body-sm">Kesehatan</span>
+                  </button>
+                  <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-category="Pelayanan Administrasi" type="button" class="example-chip inline-flex items-center px-md py-xs bg-surface text-on-surface border border-outline rounded font-body text-body-sm transition-colors duration-state-change ease-state-change hover:border-on-surface hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+                    <span data-design-text-token="body-sm">Pelayanan Administrasi</span>
+                  </button>
+                  <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-category="Pendidikan" type="button" class="example-chip inline-flex items-center px-md py-xs bg-surface text-on-surface border border-outline rounded font-body text-body-sm transition-colors duration-state-change ease-state-change hover:border-on-surface hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+                    <span data-design-text-token="body-sm">Pendidikan</span>
+                  </button>
+                  <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-category="Transportasi Publik" type="button" class="example-chip inline-flex items-center px-md py-xs bg-surface text-on-surface border border-outline rounded font-body text-body-sm transition-colors duration-state-change ease-state-change hover:border-on-surface hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+                    <span data-design-text-token="body-sm">Transportasi Publik</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer: Word Counter + Primary Submit Button -->
+            <footer class="flex flex-wrap items-center justify-between gap-md pt-md border-t border-outline">
+              <span id="word-counter" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+                11 kata
+              </span>
+              <!-- COMPONENT: button-with-icon -->
+              <button id="predict-button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm bg-primary text-on-primary px-lg py-sm rounded font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+                <span data-design-text-token="label-lg">Proses / Prediksi</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </button>
+            </footer>
+          </article>
+
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-left">
+            Di data uji: accuracy xx,xx% · F1 macro xx,xx%
+          </p>
+        </div>
+
+        <!-- Hasil Section (Filled State) -->
+        <section id="hasil-section" aria-live="polite" class="flex flex-col gap-xl transition-opacity duration-surface-enter ease-surface-enter">
+          <!-- Row 1: Top Hairline + Label with Pinned Stamp + Right-Aligned Probability -->
+          <div class="border-t border-outline pt-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-md">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">
+                LABEL PREDIKSI
+              </span>
+              <span id="result-meta" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+                IndoBERT · 540 ms
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-end justify-between gap-lg pt-md">
+              <div class="relative inline-block pr-2xl">
+                <h2 id="predicted-label" class="font-display result-display uppercase text-on-surface">
+                  KESEHATAN
+                </h2>
+                <div class="stamp-outer absolute -top-7 -right-8 bg-surface z-10 pointer-events-none">
+                  <div class="stamp-inner flex flex-col items-center text-accent-light">
+                    <span class="font-label text-label-lg uppercase tracking-wider leading-none">TERKLASIFIKASI</span>
+                    <span id="stamp-model" class="font-body text-label-sm leading-tight">IndoBERT</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-md">
+                <span id="probability-value" class="font-display result-display text-on-surface tabular-nums">
+                  93,4%
+                </span>
+                <span id="confidence-pill" data-design-text-token="label-sm" class="inline-flex items-center px-md py-xs rounded-full border border-outline bg-surface-card text-on-surface font-label text-label-sm">
+                  Yakin
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Full-width Confidence Chart with 12px Bars & 60% Marker -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface-card text-on-surface-card border border-outline rounded p-lg md:p-xl flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-md">
+              <h3 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">
+                CONFIDENCE CHART
+              </h3>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                batas yakin 60%
+              </span>
+            </header>
+            <div id="confidence-bars" class="flex flex-col gap-md">
+              <!-- Bar 1 (Top: Cobalt) -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface font-medium">Kesehatan</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface font-medium tabular-nums">93,4%</span>
+                </div>
+                <div class="relative w-full h-3 bg-surface rounded-sm overflow-hidden">
+                  <div class="h-full bg-primary rounded-sm" style="width: 93.4%;"></div>
+                  <div class="absolute top-0 bottom-0 border-l border-dashed border-on-surface-variant pointer-events-none" style="left: 60%;" aria-hidden="true"></div>
+                </div>
+              </div>
+              <!-- Bar 2 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Pelayanan Administrasi</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">3,8%</span>
+                </div>
+                <div class="relative w-full h-3 bg-surface rounded-sm overflow-hidden">
+                  <div class="h-full bg-surface-muted rounded-sm" style="width: 3.8%;"></div>
+                  <div class="absolute top-0 bottom-0 border-l border-dashed border-on-surface-variant pointer-events-none" style="left: 60%;" aria-hidden="true"></div>
+                </div>
+              </div>
+              <!-- Bar 3 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Pendidikan</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">1,4%</span>
+                </div>
+                <div class="relative w-full h-3 bg-surface rounded-sm overflow-hidden">
+                  <div class="h-full bg-surface-muted rounded-sm" style="width: 1.4%;"></div>
+                  <div class="absolute top-0 bottom-0 border-l border-dashed border-on-surface-variant pointer-events-none" style="left: 60%;" aria-hidden="true"></div>
+                </div>
+              </div>
+              <!-- Bar 4 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Infrastruktur</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">0,9%</span>
+                </div>
+                <div class="relative w-full h-3 bg-surface rounded-sm overflow-hidden">
+                  <div class="h-full bg-surface-muted rounded-sm" style="width: 0.9%;"></div>
+                  <div class="absolute top-0 bottom-0 border-l border-dashed border-on-surface-variant pointer-events-none" style="left: 60%;" aria-hidden="true"></div>
+                </div>
+              </div>
+              <!-- Bar 5 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Transportasi Publik</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">0,5%</span>
+                </div>
+                <div class="relative w-full h-3 bg-surface rounded-sm overflow-hidden">
+                  <div class="h-full bg-surface-muted rounded-sm" style="width: 0.5%;"></div>
+                  <div class="absolute top-0 bottom-0 border-l border-dashed border-on-surface-variant pointer-events-none" style="left: 60%;" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Row 3: Word Cloud (Single Inter Typeface + Inline Highlighted Comment) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface-card text-on-surface-card border border-outline rounded p-lg md:p-xl flex flex-col gap-lg">
+            <header class="flex flex-col gap-md pb-md border-b border-outline">
+              <h3 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">
+                KATA YANG PALING MEMENGARUHI PREDIKSI
+              </h3>
+              <p id="highlighted-comment" data-design-text-token="body-md" class="font-body text-body-md text-on-surface leading-relaxed">
+                <span class="text-accent-light underline decoration-accent-light underline-offset-4">Daftar</span>
+                <span class="text-accent-light underline decoration-accent-light underline-offset-4">online</span>
+                <span class="text-accent-light font-semibold underline decoration-accent-light decoration-2 underline-offset-4">puskesmas</span>
+                selalu
+                <span class="text-accent-light font-semibold underline decoration-accent-light decoration-2 underline-offset-4">gagal</span>,
+                <span class="text-accent-light font-semibold underline decoration-accent-light decoration-2 underline-offset-4">aplikasinya</span>
+                <span class="text-accent-light font-semibold underline decoration-accent-light decoration-2 underline-offset-4">error</span>
+                terus sebelum jam
+                <span class="text-accent-light underline decoration-accent-light underline-offset-4">buka</span>
+              </p>
+            </header>
+
+            <div id="word-cloud" class="flex flex-wrap items-baseline justify-center gap-x-lg gap-y-md py-md">
+              <span class="font-body text-[36px] leading-tight font-bold text-accent-light">puskesmas</span>
+              <span class="font-body text-[28px] leading-tight font-bold text-on-surface">gagal</span>
+              <span class="font-body text-[22px] leading-tight font-semibold text-on-surface">aplikasinya</span>
+              <span class="font-body text-[22px] leading-tight font-semibold text-on-surface">error</span>
+              <span class="font-body text-[17px] leading-tight font-normal text-on-surface-variant">daftar</span>
+              <span class="font-body text-[15px] leading-tight font-normal text-on-surface-variant">online</span>
+              <span class="font-body text-[15px] leading-tight font-normal text-on-surface-variant">buka</span>
+            </div>
+
+            <footer class="border-t border-outline pt-md text-center">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                Ukuran kata = seberapa besar kata itu menurunkan skor jika dihapus.
+              </p>
+            </footer>
+          </article>
+        </section>
+      </div>
+    </section>
+
+    <!-- Cara Kerja Section -->
+    <section id="cara-kerja" class="editorial-container px-lg py-3xl border-t border-outline">
+      <div class="grid grid-cols-1 md:grid-cols-4 border-b border-outline">
+        <div class="py-lg md:pr-lg flex flex-col gap-sm">
+          <span data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums">01</span>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Teks masuk</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+            Komentar warga dalam bahasa Indonesia diterima langsung dari kolom input.
+          </p>
+        </div>
+        <div class="py-lg md:px-lg border-t md:border-t-0 md:border-l border-outline flex flex-col gap-sm">
+          <span data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums">02</span>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Praproses</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+            Teks dibersihkan, dinormalisasi, dan dipecah menjadi token kata.
+          </p>
+        </div>
+        <div class="py-lg md:px-lg border-t md:border-t-0 md:border-l border-outline flex flex-col gap-sm">
+          <span data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums">03</span>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Model</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+            IndoBERT atau Bi-LSTM menghitung representasi konteks dan skor tiap kelas.
+          </p>
+        </div>
+        <div class="py-lg md:pl-lg border-t md:border-t-0 md:border-l border-outline flex flex-col gap-sm">
+          <span data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums">04</span>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Label</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+            Kategori dengan probabilitas tertinggi ditampilkan beserta kata pengaruhnya.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tim dan Pembimbing: Full-Width Ink-Black Band -->
+    <section id="tim" class="bg-ink text-on-ink py-3xl">
+      <div class="editorial-container px-lg grid grid-cols-1 md:grid-cols-12 gap-2xl">
+        <!-- Left Column: Dibimbing oleh -->
+        <div class="md:col-span-5 flex flex-col gap-lg">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">
+            Dibimbing oleh
+          </h2>
+          <ul class="flex flex-col border-t border-outline">
+            <li class="py-md border-b border-outline">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-ink">
+                Nur Khofifah Sirajuddin, S.Kom.
+              </span>
+            </li>
+            <li class="py-md border-b border-outline">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-ink">
+                A. Eka Reski Wahyunengsi
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Right Column: Disusun oleh Kelompok 6 -->
+        <div class="md:col-span-7 flex flex-col gap-lg">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">
+            Disusun oleh Kelompok 6
+          </h2>
+          <ul class="flex flex-col border-t border-outline">
+            <li class="py-md border-b border-outline flex items-center justify-between gap-md">
+              <div class="flex items-center gap-md">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">01</span>
+                <div class="flex flex-col gap-xs">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-ink">Muhamad Syukron Abdullah</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Peran: ...</span>
+                </div>
+              </div>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">60200124038</span>
+            </li>
+            <li class="py-md border-b border-outline flex items-center justify-between gap-md">
+              <div class="flex items-center gap-md">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">02</span>
+                <div class="flex flex-col gap-xs">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-ink">Dirham Raihan</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Peran: ...</span>
+                </div>
+              </div>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">60200124045</span>
+            </li>
+            <li class="py-md border-b border-outline flex items-center justify-between gap-md">
+              <div class="flex items-center gap-md">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">03</span>
+                <div class="flex flex-col gap-xs">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-ink">Maharani Sausan Salsabilah</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Peran: ...</span>
+                </div>
+              </div>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">60200124012</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Static Category Row Above Footer (Larger Cobalt Asterisks) -->
+  <div class="border-t border-outline bg-surface">
+    <div class="editorial-container px-lg py-lg flex flex-wrap items-center justify-center gap-md text-center">
+      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Infrastruktur</span>
+      <span class="text-accent-light font-display text-headline-md leading-none" aria-hidden="true">*</span>
+      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Kesehatan</span>
+      <span class="text-accent-light font-display text-headline-md leading-none" aria-hidden="true">*</span>
+      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Pelayanan Administrasi</span>
+      <span class="text-accent-light font-display text-headline-md leading-none" aria-hidden="true">*</span>
+      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Pendidikan</span>
+      <span class="text-accent-light font-display text-headline-md leading-none" aria-hidden="true">*</span>
+      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Transportasi Publik</span>
+    </div>
+  </div>
+
+  <!-- Ink-Black Footer Band -->
+  <footer class="bg-ink text-on-ink border-t border-outline">
+    <div class="editorial-container px-lg py-xl flex flex-wrap items-center justify-between gap-md">
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-ink">
+        Mini Project NLP Part 2 · Teknik Informatika · UIN Alauddin Makassar · 2026
+      </p>
+      <a href="#top" class="inline-flex items-center gap-sm font-label text-label-lg text-on-ink hover:opacity-80 transition-opacity duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Kembali ke atas</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m18 15-6-6-6 6"></path>
+        </svg>
+      </a>
+    </div>
+  </footer>
+
+  <!-- Lightweight Client-Side Demo Script -->
+  <script>
+    (function () {
+      const SAMPLES = {
+        "Kesehatan": {
+          text: "Daftar online puskesmas selalu gagal, aplikasinya error terus sebelum jam buka",
+          label: "KESEHATAN",
+          scores: [
+            { name: "Kesehatan", pct: 93.4 },
+            { name: "Pelayanan Administrasi", pct: 3.8 },
+            { name: "Pendidikan", pct: 1.4 },
+            { name: "Infrastruktur", pct: 0.9 },
+            { name: "Transportasi Publik", pct: 0.5 }
+          ],
+          words: [
+            { word: "puskesmas", weight: 5 },
+            { word: "gagal", weight: 4 },
+            { word: "aplikasinya", weight: 3 },
+            { word: "error", weight: 3 },
+            { word: "daftar", weight: 2 },
+            { word: "online", weight: 1 },
+            { word: "buka", weight: 1 }
+          ]
+        },
+        "Infrastruktur": {
+          text: "Jalan berlubang di perempatan utama belum diperbaiki dan lampu penerangan mati total setiap malam",
+          label: "INFRASTRUKTUR",
+          scores: [
+            { name: "Infrastruktur", pct: 95.1 },
+            { name: "Transportasi Publik", pct: 2.7 },
+            { name: "Pelayanan Administrasi", pct: 1.1 },
+            { name: "Kesehatan", pct: 0.7 },
+            { name: "Pendidikan", pct: 0.4 }
+          ],
+          words: [
+            { word: "berlubang", weight: 5 },
+            { word: "jalan", weight: 4 },
+            { word: "penerangan", weight: 3 },
+            { word: "diperbaiki", weight: 3 },
+            { word: "perempatan", weight: 2 },
+            { word: "lampu", weight: 1 },
+            { word: "mati", weight: 1 }
+          ]
+        },
+        "Pelayanan Administrasi": {
+          text: "Pengurusan KTP elektronik di kecamatan antre berjam-jam karena sistem verifikasi sering offline",
+          label: "PELAYANAN ADMINISTRASI",
+          scores: [
+            { name: "Pelayanan Administrasi", pct: 91.8 },
+            { name: "Kesehatan", pct: 4.1 },
+            { name: "Infrastruktur", pct: 2.0 },
+            { name: "Pendidikan", pct: 1.3 },
+            { name: "Transportasi Publik", pct: 0.8 }
+          ],
+          words: [
+            { word: "ktp", weight: 5 },
+            { word: "kecamatan", weight: 4 },
+            { word: "pengurusan", weight: 3 },
+            { word: "verifikasi", weight: 3 },
+            { word: "antre", weight: 2 },
+            { word: "elektronik", weight: 1 },
+            { word: "sistem", weight: 1 }
+          ]
+        },
+        "Pendidikan": {
+          text: "Kuota pendaftaran zonasi sekolah negeri membingungkan dan laman PPDB sulit diakses orang tua",
+          label: "PENDIDIKAN",
+          scores: [
+            { name: "Pendidikan", pct: 94.6 },
+            { name: "Pelayanan Administrasi", pct: 3.1 },
+            { name: "Infrastruktur", pct: 1.0 },
+            { name: "Kesehatan", pct: 0.8 },
+            { name: "Transportasi Publik", pct: 0.5 }
+          ],
+          words: [
+            { word: "ppdb", weight: 5 },
+            { word: "sekolah", weight: 4 },
+            { word: "zonasi", weight: 3 },
+            { word: "pendaftaran", weight: 3 },
+            { word: "kuota", weight: 2 },
+            { word: "negeri", weight: 1 },
+            { word: "laman", weight: 1 }
+          ]
+        },
+        "Transportasi Publik": {
+          text: "Jadwal bus kota di halte tidak menentu dan waktu tunggu pagi hari terlalu lama",
+          label: "TRANSPORTASI PUBLIK",
+          scores: [
+            { name: "Transportasi Publik", pct: 92.5 },
+            { name: "Infrastruktur", pct: 4.3 },
+            { name: "Pelayanan Administrasi", pct: 1.6 },
+            { name: "Pendidikan", pct: 0.9 },
+            { name: "Kesehatan", pct: 0.7 }
+          ],
+          words: [
+            { word: "halte", weight: 5 },
+            { word: "bus", weight: 4 },
+            { word: "jadwal", weight: 3 },
+            { word: "tunggu", weight: 3 },
+            { word: "kota", weight: 2 },
+            { word: "menentu", weight: 1 },
+            { word: "pagi", weight: 1 }
+          ]
+        }
+      };
+
+      const KEYWORDS = {
+        "Kesehatan": ["puskesmas", "rsud", "rumah sakit", "dokter", "obat", "bpjs", "antrean", "berobat", "kesehatan", "klinik", "vaksin"],
+        "Infrastruktur": ["jalan", "berlubang", "jembatan", "lampu", "drainase", "banjir", "trotoar", "aspal", "air", "penerangan", "rusak"],
+        "Pelayanan Administrasi": ["ktp", "kk", "akta", "kecamatan", "kelurahan", "dukcapil", "surat", "izin", "administrasi", "antre", "verifikasi"],
+        "Pendidikan": ["sekolah", "guru", "ppdb", "zonasi", "beasiswa", "kuliah", "siswa", "kelas", "pendidikan", "kurikulum", "ujian"],
+        "Transportasi Publik": ["bus", "halte", "angkot", "kereta", "stasiun", "terminal", "rute", "jadwal", "transportasi", "macet", "parkir"]
+      };
+
+      const textarea = document.getElementById("comment-input");
+      const wordCounter = document.getElementById("word-counter");
+      const modelSelect = document.getElementById("model-select");
+      const predictBtn = document.getElementById("predict-button");
+      const resultMeta = document.getElementById("result-meta");
+      const stampModel = document.getElementById("stamp-model");
+      const predictedLabel = document.getElementById("predicted-label");
+      const probabilityValue = document.getElementById("probability-value");
+      const confidencePill = document.getElementById("confidence-pill");
+      const confidenceBars = document.getElementById("confidence-bars");
+      const highlightedComment = document.getElementById("highlighted-comment");
+      const wordCloud = document.getElementById("word-cloud");
+      const chips = document.querySelectorAll(".example-chip");
+
+      function formatPct(num) {
+        return num.toFixed(1).replace(".", ",") + "%";
+      }
+
+      function updateWordCount() {
+        const text = textarea.value.trim();
+        const count = text ? text.split(/\s+/).length : 0;
+        wordCounter.textContent = count + " kata";
+      }
+
+      function renderResult(data, latencyMs) {
+        const top = data.scores[0];
+        resultMeta.textContent = modelSelect.value + " · " + latencyMs + " ms";
+        stampModel.textContent = modelSelect.value;
+        predictedLabel.textContent = data.label;
+        probabilityValue.textContent = formatPct(top.pct);
+
+        if (top.pct < 60) {
+          confidencePill.textContent = "Ragu";
+        } else {
+          confidencePill.textContent = "Yakin";
+        }
+
+        confidenceBars.innerHTML = data.scores.map(function (item, idx) {
+          const isTop = idx === 0;
+          const labelClass = isTop ? "text-on-surface font-medium" : "text-on-surface-variant";
+          const barClass = isTop ? "bg-primary" : "bg-surface-muted";
+          return (
+            '<div class="flex flex-col gap-xs">' +
+              '<div class="flex items-center justify-between gap-sm">' +
+                '<span data-design-text-token="body-sm" class="font-body text-body-sm ' + labelClass + '">' + item.name + '</span>' +
+                '<span data-design-text-token="body-sm" class="font-body text-body-sm ' + labelClass + ' tabular-nums">' + formatPct(item.pct) + '</span>' +
+              '</div>' +
+              '<div class="relative w-full h-3 bg-surface rounded-sm overflow-hidden">' +
+                '<div class="h-full ' + barClass + ' rounded-sm" style="width: ' + item.pct + '%;"></div>' +
+                '<div class="absolute top-0 bottom-0 border-l border-dashed border-on-surface-variant pointer-events-none" style="left: 60%;" aria-hidden="true"></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        const weightMap = {};
+        data.words.forEach(function (w) { weightMap[w.word.toLowerCase()] = w.weight; });
+        const rawText = (data.text || textarea.value).trim();
+        highlightedComment.innerHTML = rawText.split(/\s+/).map(function (token) {
+          const clean = token.toLowerCase().replace(/[^a-z0-9-]/g, "");
+          const w = weightMap[clean] || 0;
+          if (w >= 3) {
+            return '<span class="text-accent-light font-semibold underline decoration-accent-light decoration-2 underline-offset-4">' + token + '</span>';
+          } else if (w >= 1) {
+            return '<span class="text-accent-light underline decoration-accent-light underline-offset-4">' + token + '</span>';
+          }
+          return token;
+        }).join(" ");
+
+        const weightClasses = [
+          "font-body text-[14px] leading-tight font-normal text-on-surface-variant",
+          "font-body text-[15px] leading-tight font-normal text-on-surface-variant",
+          "font-body text-[17px] leading-tight font-normal text-on-surface-variant",
+          "font-body text-[22px] leading-tight font-semibold text-on-surface",
+          "font-body text-[28px] leading-tight font-bold text-on-surface",
+          "font-body text-[36px] leading-tight font-bold text-accent-light"
+        ];
+
+        wordCloud.innerHTML = data.words.map(function (w) {
+          const cls = weightClasses[w.weight] || weightClasses[1];
+          return '<span class="' + cls + '">' + w.word + '</span>';
+        }).join("");
+      }
+
+      function classifyText(raw) {
+        const clean = raw.trim();
+        for (const key in SAMPLES) {
+          if (SAMPLES[key].text.toLowerCase() === clean.toLowerCase()) {
+            return SAMPLES[key];
+          }
+        }
+
+        const lower = clean.toLowerCase();
+        const rawScores = {};
+        let total = 0;
+
+        for (const cat in KEYWORDS) {
+          let score = 1;
+          KEYWORDS[cat].forEach(function (kw) {
+            if (lower.includes(kw)) score += 6;
+          });
+          rawScores[cat] = score;
+          total += score;
+        }
+
+        const sorted = Object.keys(rawScores)
+          .map(function (name) {
+            return { name: name, pct: (rawScores[name] / total) * 100 };
+          })
+          .sort(function (a, b) { return b.pct - a.pct; });
+
+        const tokens = clean
+          .toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, " ")
+          .split(/\s+/)
+          .filter(function (w) { return w.length > 2; });
+
+        const unique = Array.from(new Set(tokens)).slice(0, 7);
+        const words = unique.map(function (w, i) {
+          const weight = i === 0 ? 5 : i === 1 ? 4 : i < 4 ? 3 : i < 5 ? 2 : 1;
+          return { word: w, weight: weight };
+        });
+
+        return {
+          text: clean,
+          label: sorted[0].name.toUpperCase(),
+          scores: sorted,
+          words: words.length ? words : SAMPLES["Kesehatan"].words
+        };
+      }
+
+      textarea.addEventListener("input", updateWordCount);
+
+      chips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          const cat = chip.getAttribute("data-category");
+          const sample = SAMPLES[cat];
+          if (!sample) return;
+          textarea.value = sample.text;
+          updateWordCount();
+          const latency = modelSelect.value === "IndoBERT" ? 540 : 120;
+          renderResult(sample, latency);
+        });
+      });
+
+      predictBtn.addEventListener("click", function () {
+        const text = textarea.value.trim();
+        if (!text) return;
+        const result = classifyText(text);
+        const latency = modelSelect.value === "IndoBERT" ? 540 : 120;
+        renderResult(result, latency);
+      });
+
+      updateWordCount();
+    })();
+  </script>
+
+
+</body></html>

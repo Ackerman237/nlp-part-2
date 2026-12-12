@@ -1,0 +1,68 @@
+{
+  "per_label": {
+    "Infrastruktur": [
+      "Saya menggunakan hp samsung s21 sudah android 11, ketika foto absen, hasil foto berubah otomatis menjadi horizontal, hal itu terjadi terkadang kadang. Mohon diperbaiki, terima kasih",
+      "Aplikasinya keren banget, bisa bantu aku buat bikin laporan jalan rusak nasional ataupun provinsi. Biar nanti lebih aman dan nyaman kalo bepergian apalagi pas mudik🤩🤩",
+      "Aplikasi ini membantu banget buat laporan jalan yang rusak,apalagi aku suka bngt jalan² jadi klo nemu jln rusak lngsung lapor pakai Apk ini dan cepat banget tanggapannya"
+    ],
+    "Kesehatan": [
+      "Salam Sehat Sahabat. Mohon maaf tidak bisa Sahabat. BPJS Kesehatan tidak memiliki program reimbursement atau pengembalian dana peserta untuk pelayanan kesehatan yang telah dilakukan sebagai pasien umum. Terima kasih. :) -etha",
+      "Gak jelas banget bikin akun baru pas login malah disuruh daftar auto debit terus, pas udah berhasil didaftarin auto debit pake doku malah eror gak bisa login juga, kocak",
+      "dicoba login malah error gak bisa masuk kesalahan server"
+    ],
+    "Pelayanan Administrasi": [
+      "Gunanya aplikasi ini apa..? Mau daftar sim baru gak bisa.. Muncul tulisan layanan segera hadir..",
+      "kak mau tanya ini harus konfirmasi QR ke kelurahan sesuai ktp atau domisili saja bisa?",
+      "Digital kok ke kecamatan dan dukcapil lagi? Sistem digital macam apa itu 😂"
+    ],
+    "Pendidikan": [
+      "Ribet kasihan guru kaya pengemis ke Negara aja padahal guru benar-benar pejuang untuk anak-anak bangsa",
+      "Kmi menanya ibu bgaimna siswa yg suda dpt surat peserta KIP kuliah di Thun 2025 ini apa merka suda Dil dpt KIP kuliah di Thun 2025 di kmpus unika nti",
+      "Pemerintah seharusnya tambah sekolah negeri bkn ngotak ngatik ppdb dan kurikulum"
+    ],
+    "Transportasi Publik": [
+      "sering banget ngebug. tadi transfer tiket, pas mau buka diakun yg ditransfer appssnya error Mulu. diakun saya juga gak bisa liat tiket yang masih ada",
+      "supir jaklingko 41 , perawakan sudah tua, bawa mobil ugal ugalan, tidak sopan, arogan, sopan santun 0, kelihatan sdm rendahnya, mohon dilakukan pembinaan !",
+      "bagus banget buat track tj nya ada dimana, next tolong iklan diawal aplikas dikurangi, overall semua fitur bagusss"
+    ]
+  },
+  "low_confidence_example": "Kenapa saya tidak bisa memperbaharui aplikasi?",
+  "how_it_works": {
+    "text": "Aplikasinya keren banget, bisa bantu aku buat bikin laporan jalan rusak nasional ataupun provinsi. Biar nanti lebih aman dan nyaman kalo bepergian apalagi pas mudik🤩🤩",
+    "tokens": [
+      "aplikasi",
+      "keren",
+      "banget",
+      "bantu",
+      "bikin",
+      "lapor",
+      "jalan",
+      "rusak",
+      "nasional",
+      "provinsi"
+    ],
+    "probs": [
+      {
+        "label": "Infrastruktur",
+        "prob": 0.9967
+      },
+      {
+        "label": "Pendidikan",
+        "prob": 0.001
+      },
+      {
+        "label": "Pelayanan Administrasi",
+        "prob": 0.0008
+      },
+      {
+        "label": "Transportasi Publik",
+        "prob": 0.0008
+      },
+      {
+        "label": "Kesehatan",
+        "prob": 0.0007
+      }
+    ],
+    "label": "Infrastruktur"
+  }
+}

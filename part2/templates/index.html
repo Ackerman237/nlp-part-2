@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klasifikasi Komentar Layanan Pemerintah — Kelompok 6</title>
+  <link rel="preload" href="/static/fonts/BricolageGrotesque-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/console.css">
+  <link rel="stylesheet" href="/static/css/sections.css">
+  <link rel="stylesheet" href="/static/css/motion.css">
+</head>
+<body id="top">
+  <!-- 0. Splash Loading Screen (SVG Layered Motion + Sliding Doors) -->
+  <div class="muat" id="muat" data-tahap="memuat" aria-hidden="false">
+    <div class="pintu pintu-kiri"></div>
+    <div class="pintu pintu-kanan"></div>
+    <div class="muat-isi">
+      <div class="lambang" role="img" aria-label="Lambang Klasifikasi NLP Kelompok 6">
+        <div class="gema">
+          <svg viewBox="0 0 120 120">
+            <polygon points="60,8 71,33 97,23 87,49 112,60 87,71 97,97 71,87 60,112 49,87 23,97 33,71 8,60 33,49 23,23 49,33" />
+          </svg>
+          <svg viewBox="0 0 120 120">
+            <polygon points="60,8 71,33 97,23 87,49 112,60 87,71 97,97 71,87 60,112 49,87 23,97 33,71 8,60 33,49 23,23 49,33" />
+          </svg>
+          <svg viewBox="0 0 120 120">
+            <polygon points="60,8 71,33 97,23 87,49 112,60 87,71 97,97 71,87 60,112 49,87 23,97 33,71 8,60 33,49 23,23 49,33" />
+          </svg>
+        </div>
+        <svg class="buku-kiri" viewBox="0 0 240 220">
+          <path d="M28 158 C28 110, 62 78, 108 72 L108 176 C70 176, 44 168, 28 158 Z" />
+          <path d="M44 146 C46 114, 70 92, 100 88 L100 164 C72 164, 54 156, 44 146 Z" fill="#14171A" />
+        </svg>
+        <svg class="buku-kanan" viewBox="0 0 240 220">
+          <path d="M212 158 C212 110, 178 78, 132 72 L132 176 C170 176, 196 168, 212 158 Z" />
+          <path d="M196 146 C194 114, 170 92, 140 88 L140 164 C168 164, 186 156, 196 146 Z" fill="#14171A" />
+        </svg>
+        <div class="jalin">
+          <svg viewBox="0 0 240 220">
+            <rect x="115" y="54" width="10" height="126" rx="3" />
+            <rect x="86" y="132" width="68" height="8" rx="3" />
+            <rect x="96" y="150" width="48" height="8" rx="3" />
+          </svg>
+        </div>
+        <svg class="kubah" viewBox="0 0 240 220">
+          <path d="M120 20 L152 52 L138 52 L138 66 L102 66 L102 52 L88 52 Z" />
+        </svg>
+        <svg class="bintang" viewBox="0 0 240 220">
+          <polygon points="120,60 127,78 145,71 138,89 156,96 138,103 145,121 127,114 120,132 113,114 95,121 102,103 84,96 102,89 95,71 113,78" />
+        </svg>
+      </div>
+      <div class="muat-aksi">
+        <p id="muat-pesan">Menyiapkan IndoBERT &amp; Bi-LSTM...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. Sticky Top Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-left">
+        <a href="#top" class="topbar-brand">Kelompok 6</a>
+        <span id="nav-status-pill" class="nav-status-pill">
+          <span class="nav-status-dot" aria-hidden="true"></span>
+          <span id="nav-status-text">Memuat model...</span>
+        </span>
+      </div>
+      <nav class="topbar-nav" aria-label="Navigasi utama">
+        <a href="#coba">Coba</a>
+        <a href="#cara-kerja">Cara kerja</a>
+        <a href="#performa">Performa</a>
+        <a href="#tim">Tim</a>
+      </nav>
+      <div class="topbar-right">
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Ganti mode terang atau gelap" title="Ganti mode terang / gelap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <a href="#coba" class="nav-cta">
+          Coba Demo
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+        <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Buka menu navigasi">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+    <nav id="mobile-drawer" class="mobile-drawer" aria-label="Navigasi mobile" hidden>
+      <a href="#coba">Coba</a>
+      <a href="#cara-kerja">Cara kerja</a>
+      <a href="#performa">Performa</a>
+      <a href="#tim">Tim</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 2. Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-top">
+          <h1 class="hero-title">
+            <span class="hero-line" style="--line-delay: 0ms">KLASIFIKASI</span>
+            <span class="hero-line" style="--line-delay: 70ms">KOMENTAR</span>
+            <span class="hero-line" style="--line-delay: 140ms">LAYANAN PEMERINTAH</span>
+          </h1>
+          <div class="hero-stamp" aria-hidden="true">
+            <div class="hero-stamp-inner">TERKLASIFIKASI</div>
+          </div>
+        </div>
+        <div class="hero-bottom">
+          <p class="hero-sub">
+            Uji satu komentar warga untuk melihat prediksi bidang layanan pemerintah dengan Bi-LSTM dan IndoBERT, beserta kata yang paling memengaruhi hasil.
+          </p>
+          <div class="hero-meta">
+            <span class="hero-kicker">Mini Project NLP Part 2</span>
+            <a href="#coba" class="hero-cta">
+              Coba sekarang
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Coba Sendiri (Expandable Floating Panel Left + Result Area Right) -->
+    <section id="coba" class="console-section" aria-label="Konsol klasifikasi komentar">
+      <!-- State 1: Minimized 64x64px FAB -->
+      <button
+        type="button"
+        id="ep-fab"
+        class="ep-fab"
+        title="Coba Sendiri"
+        aria-label="Coba Sendiri"
+        aria-expanded="false"
+        aria-controls="ep-panel"
+        hidden
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span id="ep-fab-dot" class="ep-fab-dot" hidden aria-hidden="true"></span>
+      </button>
+
+      <!-- State 2: Expanded Floating Panel -->
+      <aside id="ep-panel" class="ep-panel" aria-label="Panel Coba Sendiri">
+        <div class="ep-header">
+          <span class="label-caps ep-title">Coba sendiri</span>
+          <div class="ep-header-actions">
+            <button type="button" id="clear-btn" class="ep-btn-ghost">Bersihkan</button>
+            <button type="button" id="ep-min-btn" class="ep-icon-btn" title="Perkecil panel (Esc)" aria-label="Perkecil panel">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 14 10 14 10 20"></polyline>
+                <polyline points="20 10 14 10 14 4"></polyline>
+                <line x1="14" y1="10" x2="21" y2="3"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="ep-scroll">
+          <div class="sidebar-examples">
+            <span class="label-caps sidebar-examples-title">Contoh cepat per kategori</span>
+            <div id="example-chips" class="example-chips"></div>
+          </div>
+
+          <div id="ep-history-wrap" class="ep-history-wrap" hidden>
+            <span class="label-caps sidebar-examples-title">Riwayat sesi ini</span>
+            <div id="ep-history-list" class="ep-history-list"></div>
+          </div>
+        </div>
+
+        <div class="ep-footer">
+          <form id="predict-form" class="composer is-expanded" novalidate>
+            <textarea
+              id="comment-input"
+              class="composer-textarea"
+              rows="3"
+              maxlength="1000"
+              placeholder="Tulis komentar tentang layanan pemerintah..."
+              aria-label="Tulis komentar tentang layanan pemerintah"
+            ></textarea>
+
+            <div class="composer-controls">
+              <div class="composer-left">
+                <!-- Model Chip -->
+                <div class="chip-wrap">
+                  <button
+                    type="button"
+                    id="model-chip-btn"
+                    class="chip-btn"
+                    aria-expanded="false"
+                    aria-haspopup="listbox"
+                    aria-controls="model-menu"
+                  >
+                    <span id="model-status-dot" class="status-dot" aria-hidden="true"></span>
+                    <span id="model-morph-wrap" class="morph-wrap">
+                      <span id="model-morph-label" class="morph-label">IndoBERT</span>
+                    </span>
+                    <span id="model-morph-measure" class="morph-measure" aria-hidden="true"></span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+
+                  <div id="model-menu" class="popover-up" role="listbox" aria-label="Pilih model" hidden>
+                    <div class="model-menu-list" id="model-menu-list">
+                      <div class="menu-highlight" id="model-menu-highlight" aria-hidden="true"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Explainability Chip -->
+                <button type="button" id="explain-chip-btn" class="chip-btn" aria-label="Ubah mode penjelasan">
+                  <svg id="explain-bars-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                    <line x1="3" y1="13" x2="3" y2="9"></line>
+                    <line x1="8" y1="13" x2="8" y2="6"></line>
+                    <line x1="13" y1="13" x2="13" y2="3"></line>
+                  </svg>
+                  <span id="explain-chip-label">Penjelasan: Lengkap</span>
+                </button>
+
+                <!-- + Contoh Chip -->
+                <div class="chip-wrap">
+                  <button
+                    type="button"
+                    id="example-popover-btn"
+                    class="chip-btn"
+                    aria-expanded="false"
+                    aria-controls="example-popover"
+                  >
+                    + Contoh
+                  </button>
+                  <div id="example-popover" class="popover-up" hidden></div>
+                </div>
+              </div>
+
+              <div class="composer-right">
+                <span id="word-counter" class="word-counter">0 kata</span>
+                <button type="submit" id="submit-btn" class="btn-predict" disabled>
+                  <span id="submit-btn-text">Proses / Prediksi</span>
+                  <svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="composer-feedback">
+            <p id="short-hint" class="soft-hint" hidden>Teks pendek, hasil bisa kurang stabil.</p>
+            <div id="inline-error" class="inline-error" role="alert" hidden>
+              <div class="inline-error-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span id="inline-error-msg">Gagal memproses. Coba lagi.</span>
+              </div>
+              <button type="button" id="retry-btn" class="retry-link">Coba lagi</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Result Area (shifts right when desktop panel is expanded, widens & centers when minimized) -->
+      <div id="results-stage" class="results-stage">
+        <div class="container">
+          <div id="console-root" class="console">
+            <div id="empty-state" class="empty-state">
+              <p class="empty-lead">Tulis satu komentar di panel kiri, atau klik salah satu kategori contoh untuk menguji prediksi Bi-LSTM dan IndoBERT.</p>
+              <p class="empty-sub">Hasil klasifikasi, confidence chart 5 bidang, kalimat ter-highlight, dan wordcloud pengaruh kata akan muncul di sini.</p>
+            </div>
+
+            <div id="turns-list" class="turns-list" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Cara Kerja -->
+    <section id="cara-kerja" class="editorial-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 class="section-title">Cara kerja</h2>
+          <p class="section-sub">Alur nyata dari satu kalimat contoh hingga label prediksi.</p>
+        </div>
+        <div id="how-it-works-grid" class="steps-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. Performa Model -->
+    <section id="performa" class="editorial-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 class="section-title">Performa model</h2>
+          <p id="split-summary" class="section-sub">Evaluasi pada split uji yang sama (70/15/15, seed 42).</p>
+        </div>
+
+        <div class="perf-tabs" role="tablist" aria-label="Pilih model evaluasi">
+          <button type="button" class="perf-tab is-active" role="tab" aria-selected="true" data-model="bilstm">Bi-LSTM</button>
+          <button type="button" class="perf-tab" role="tab" aria-selected="false" data-model="indobert">IndoBERT</button>
+          <button type="button" class="perf-tab" role="tab" aria-selected="false" data-model="part1_retrained">Part 1 SVM</button>
+        </div>
+
+        <div id="perf-metrics-grid" class="perf-metrics-grid"></div>
+
+        <div class="perf-split-grid">
+          <div class="perf-box reveal">
+            <h3 class="perf-box-title">Matriks konfusi 5×5</h3>
+            <div id="confusion-matrix" class="cm-grid"></div>
+          </div>
+
+          <div class="perf-box reveal">
+            <h3 class="perf-box-title">Perbandingan Part 1 vs Part 2</h3>
+            <div class="table-wrap">
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Accuracy</th>
+                    <th>F1 Macro</th>
+                    <th>Training</th>
+                    <th>Ukuran</th>
+                    <th>Latensi CPU</th>
+                  </tr>
+                </thead>
+                <tbody id="compare-tbody"></tbody>
+              </table>
+            </div>
+            <p class="perf-rationale">
+              TF-IDF + LinearSVC mengabaikan urutan kata, sedangkan Bi-LSTM menangkap konteks berurutan dengan embedding Word2Vec statis. IndoBERT memberi representasi kontekstual yang telah dilatih awal pada korpus bahasa Indonesia berskala besar; angka final diisi setelah training selesai.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Tim dan Pembimbing -->
+    <section id="tim" class="editorial-section">
+      <div class="container">
+        <div class="team-grid">
+          <div class="reveal">
+            <h2 class="label-caps team-heading">Dibimbing oleh</h2>
+            <div class="supervisor-list">
+              <div class="supervisor-name">Nur Khofifah Sirajuddin, S.Kom.</div>
+              <div class="supervisor-name">A. Eka Reski Wahyunengsi</div>
+            </div>
+          </div>
+          <div class="reveal">
+            <h2 class="label-caps team-heading">Disusun oleh Kelompok 6</h2>
+            <div class="member-list">
+              <div class="member-row">
+                <span class="member-num">01</span>
+                <div>
+                  <div class="member-name">Maharani</div>
+                  <div class="member-role">Desain UI &amp; Frontend</div>
+                </div>
+                <span class="member-nim">60200124038</span>
+              </div>
+              <div class="member-row">
+                <span class="member-num">02</span>
+                <div>
+                  <div class="member-name">Syukron</div>
+                  <div class="member-role">Pipeline Data &amp; Training Model</div>
+                </div>
+                <span class="member-nim">60200124045</span>
+              </div>
+              <div class="member-row">
+                <span class="member-num">03</span>
+                <div>
+                  <div class="member-name">Dirham</div>
+                  <div class="member-role">Backend API, Inferensi &amp; Optimasi</div>
+                </div>
+                <span class="member-nim">60200124012</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Kategori -->
+    <section class="categories-section" aria-label="Lima kategori layanan">
+      <div class="container">
+        <div class="categories-row">
+          <span>Infrastruktur</span>
+          <span class="cat-star" aria-hidden="true">*</span>
+          <span>Kesehatan</span>
+          <span class="cat-star" aria-hidden="true">*</span>
+          <span>Pelayanan Administrasi</span>
+          <span class="cat-star" aria-hidden="true">*</span>
+          <span>Pendidikan</span>
+          <span class="cat-star" aria-hidden="true">*</span>
+          <span>Transportasi Publik</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Mini Project NLP Part 2 · Teknik Informatika · UIN Alauddin Makassar · 2026</span>
+      <a href="#top" class="footer-top-link">Kembali ke atas ↑</a>
+    </div>
+  </footer>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

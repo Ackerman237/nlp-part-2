@@ -1,0 +1,112 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/static/fonts/BricolageGrotesque-Variable.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/static/fonts/Inter-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #F6F4EF;
+  --ink: #14171A;
+  --ink-2: #1E2227;
+  --grey: #6B6F76;
+  --hairline: #DAD7CF;
+  --hairline-dark: #2C3137;
+  --card: #FFFFFF;
+  --accent: #2B44FF;
+  --accent-hover: #2137DB;
+  --accent-text: var(--accent);
+  --accent-on-ink: #7C8CFF;
+  --on-ink: #F6F4EF;
+  --on-ink-muted: #9A9FA6;
+  --panel-bg: var(--ink);
+  --pill-bg: var(--ink);
+  --danger: #F87171;
+
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --radius: 6px;
+  --radius-sm: 2px;
+  --radius-console: 8px;
+  --radius-pill: 9999px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --panel-bg: rgba(255, 255, 255, 0.9);
+  --panel-surface: #F6F4EF;
+  --panel-text: #14171A;
+  --panel-muted: #6B6F76;
+  --panel-border: rgba(20, 23, 26, 0.14);
+  --panel-shadow: 0 12px 36px rgba(20, 23, 26, 0.12);
+  --console-bg: #FFFFFF;
+  --console-surface: #F6F4EF;
+  --console-text: #14171A;
+  --console-muted: #6B6F76;
+  --console-border: #DAD7CF;
+  --console-accent: #2B44FF;
+  --console-bar-bg: #D1D5DB;
+  --console-mark-rgb: 43, 68, 255;
+  --footer-bg: #14171A;
+}
+
+[data-theme="dark"] {
+  --paper: #0F1114;
+  --ink: #F6F4EF;
+  --ink-2: #16191E;
+  --grey: #9CA3AF;
+  --hairline: #2A2F37;
+  --hairline-dark: #2A2F37;
+  --card: #16191E;
+  --accent: #455AFF;
+  --accent-hover: #2B44FF;
+  --accent-on-ink: #7C8CFF;
+  --on-ink: #F6F4EF;
+  --on-ink-muted: #9CA3AF;
+
+  --panel-bg: rgba(22, 25, 30, 0.9);
+  --panel-surface: #0F1114;
+  --panel-text: #F6F4EF;
+  --panel-muted: #9CA3AF;
+  --panel-border: rgba(246, 244, 239, 0.14);
+  --panel-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --console-bg: #16191E;
+  --console-surface: #0F1114;
+  --console-text: #F6F4EF;
+  --console-muted: #9CA3AF;
+  --console-border: #2A2F37;
+  --console-accent: #7C8CFF;
+  --console-bar-bg: #3A3F45;
+  --console-mark-rgb: 124, 140, 255;
+  --footer-bg: #090A0C;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0F1114;
+  --ink: #F6F4EF;
+  --ink-2: #252930;
+  --grey: #9CA3AF;
+  --hairline: #2A2F37;
+  --hairline-dark: #2A2F37;
+  --card: #16191E;
+  --accent: #455AFF;
+  --accent-hover: #5A6BFF;
+  --accent-text: #7C8BFF;
+  --accent-on-ink: #7C8BFF;
+  --on-ink: #F6F4EF;
+  --on-ink-muted: #9CA3AF;
+  --panel-bg: #16191E;
+  --pill-bg: #252930;
+  --danger: #F87171;
+}
