@@ -1,5 +1,5 @@
 import { fetchModels, predictComment } from "../api.js";
-import { formatPercent } from "../format.js";
+import { formatPercent, prefersReducedMotion } from "../format.js";
 import { renderTeamSection } from "../team.js";
 
 const INTRO_SESSION_KEY = "nlp_part2_intro_seen";
@@ -8,6 +8,7 @@ const STOPWORDS_SIMPLE = new Set([
   "saya", "aku", "kami", "kita", "sudah", "telah", "ketika", "saat", "yang",
   "dan", "di", "ke", "dari", "untuk", "itu", "ini", "hal", "menjadi", "secara",
   "mohon", "terima", "kasih", "ada", "bisa", "pada", "dengan", "agar", "jadi",
+  "buat", "kalo", "pas", "nanti", "lebih", "apalagi",
 ]);
 
 function previewBiLSTMTokens(text) {
@@ -18,20 +19,50 @@ function previewBiLSTMTokens(text) {
     .trim();
   const words = cleaned ? cleaned.split(" ") : [];
   const stemRules = {
+    aplikasinya: "aplikasi",
     menggunakan: "guna",
     diperbaiki: "baik",
     berubah: "ubah",
     terjadi: "jadi",
     terkadang: "kadang",
+    laporan: "lapor",
+    bepergian: "pergi",
   };
   return words
     .filter((w) => w.length > 1 && !STOPWORDS_SIMPLE.has(w))
-    .map((w) => stemRules[w] || w);
+    .map((w) => stemRules[w] || w)
+    .slice(0, 14);
+}
+
+function typeIntoElement(el, fullText, activeTimers) {
+  if (prefersReducedMotion()) {
+    el.textContent = fullText;
+    return;
+  }
+  el.textContent = "";
+  const textNode = document.createTextNode("");
+  const caret = document.createElement("span");
+  caret.className = "intro-caret";
+  caret.setAttribute("aria-hidden", "true");
+  el.append(textNode, caret);
+
+  let i = 0;
+  const chars = Array.from(fullText);
+  const stepMs = chars.length > 70 ? 14 : 20;
+
+  function tick() {
+    if (i < chars.length) {
+      i += 1;
+      textNode.textContent = chars.slice(0, i).join("");
+      activeTimers.push(window.setTimeout(tick, stepMs));
+    }
+  }
+  activeTimers.push(window.setTimeout(tick, 60));
 }
 
 export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
   const root = document.getElementById("muat");
-  if (!root) return;
+  if (!root) return null;
 
   const params = new URLSearchParams(window.location.search);
   const forceShow = params.get("intro") === "1";
@@ -47,12 +78,12 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
   if (forceHide || (alreadySeen && !forceShow)) {
     root.hidden = true;
     if (onClose) onClose();
-    return;
+    return null;
   }
 
   let sampleText =
     examples?.per_label?.Infrastruktur?.[0] ||
-    "Jalan berlubang di depan pasar sudah berbulan-bulan rusak dan belum ada perbaikan aspal.";
+    "Aplikasinya keren banget, bisa bantu aku buat bikin laporan jalan rusak nasional ataupun provinsi.";
 
   let step = 0;
   const totalSteps = 5;
@@ -61,6 +92,11 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
   let predictResult = null;
   let predictError = null;
   let predictStarted = false;
+  const typingTimers = [];
+
+  function clearTypingTimers() {
+    while (typingTimers.length) window.clearTimeout(typingTimers.pop());
+  }
 
   root.replaceChildren();
   root.className = "intro-overlay";
@@ -73,16 +109,36 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
     el.inert = true;
   });
 
+  // Top progress line
+  const progressTrack = document.createElement("div");
+  progressTrack.className = "intro-progress-track";
+  const progressFill = document.createElement("div");
+  progressFill.className = "intro-progress-fill";
+  progressTrack.appendChild(progressFill);
+
   // Top bar
   const topbar = document.createElement("div");
   topbar.className = "intro-topbar";
+  const stepsNav = document.createElement("div");
+  stepsNav.className = "intro-steps-nav";
   const indicator = document.createElement("span");
   indicator.className = "intro-indicator";
+  const dotsWrap = document.createElement("div");
+  dotsWrap.className = "intro-step-dots";
+  const dotEls = [];
+  for (let i = 0; i < totalSteps; i++) {
+    const d = document.createElement("span");
+    d.className = "intro-step-dot";
+    dotsWrap.appendChild(d);
+    dotEls.push(d);
+  }
+  stepsNav.append(indicator, dotsWrap);
+
   const skipBtn = document.createElement("button");
   skipBtn.type = "button";
   skipBtn.className = "intro-skip";
   skipBtn.textContent = "Lewati";
-  topbar.append(indicator, skipBtn);
+  topbar.append(stepsNav, skipBtn);
 
   // Stage
   const stage = document.createElement("div");
@@ -107,9 +163,10 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
   btns.append(prevBtn, nextBtn);
   bottom.append(hint, btns);
 
-  root.append(topbar, stage, bottom);
+  root.append(progressTrack, topbar, stage, bottom);
 
   function closeIntro() {
+    clearTypingTimers();
     try {
       sessionStorage.setItem(INTRO_SESSION_KEY, "1");
     } catch {
@@ -141,21 +198,28 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
       const bert = (mRes.models || []).find((m) => m.id === "indobert");
       modelReady = Boolean(bert && bert.ready);
       if (!modelReady) {
-        modelsError = "Model IndoBERT belum siap (ready: false). Anda tetap dapat melanjutkan.";
+        modelsError = "Model IndoBERT belum siap. Anda tetap dapat melanjutkan.";
         if (step === 2) renderStep();
         return;
       }
       predictResult = await predictComment(sampleText, "indobert");
     } catch (err) {
-      predictError = err?.message || "Gagal menghubungi /api/predict. Anda tetap dapat melanjutkan.";
+      predictError = err?.message || "Gagal memprediksi. Anda tetap dapat melanjutkan.";
     }
     if (step === 2) renderStep();
   }
 
   function renderStep() {
+    clearTypingTimers();
     indicator.textContent = `${step + 1} dari ${totalSteps}`;
+    progressFill.style.transform = `scaleX(${(step + 1) / totalSteps})`;
+    dotEls.forEach((d, idx) => {
+      d.classList.toggle("is-active", idx === step);
+      d.classList.toggle("is-done", idx < step);
+    });
+
     prevBtn.hidden = step === 0;
-    nextBtn.textContent = step === totalSteps - 1 ? "Mulai demo" : "Lanjut →";
+    nextBtn.textContent = step === totalSteps - 1 ? "Mulai demo →" : "Lanjut →";
     stage.replaceChildren();
 
     const act = document.createElement("div");
@@ -165,38 +229,49 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
       const kicker = document.createElement("span");
       kicker.className = "intro-kicker";
       kicker.textContent = "01 · Masalah";
+      const box = document.createElement("div");
+      box.className = "intro-quote-box";
       const quote = document.createElement("blockquote");
       quote.className = "intro-quote";
-      quote.textContent = `“${sampleText}”`;
+      typeIntoElement(quote, `“${sampleText}”`, typingTimers);
+      box.appendChild(quote);
+
       const q = document.createElement("p");
       q.className = "intro-question";
       q.textContent = "Komentar ini harus diteruskan ke bidang mana?";
-      act.append(kicker, quote, q);
+      act.append(kicker, box, q);
     } else if (step === 1) {
       const kicker = document.createElement("span");
       kicker.className = "intro-kicker";
       kicker.textContent = "02 · Proses";
       const title = document.createElement("p");
       title.className = "intro-quote";
-      title.textContent = "Teks dibersihkan menjadi token kata.";
+      typeIntoElement(title, "Teks dibersihkan menjadi token kata.", typingTimers);
+
+      const compareBox = document.createElement("div");
+      compareBox.className = "intro-compare-box";
+      const lbl = document.createElement("span");
+      lbl.className = "intro-compare-label";
+      lbl.textContent = "Praproses Bi-LSTM (huruf kecil · bersih · tanpa stopword · stemming)";
       const tokWrap = document.createElement("div");
       tokWrap.className = "intro-tokens";
       previewBiLSTMTokens(sampleText).forEach((tok, idx) => {
         const span = document.createElement("span");
         span.className = "intro-token";
-        span.style.setProperty("--tok-delay", `${idx * 30}ms`);
+        span.style.setProperty("--tok-delay", `${idx * 35}ms`);
         span.textContent = tok;
         tokWrap.appendChild(span);
       });
+      compareBox.append(lbl, tokWrap);
+
       const note = document.createElement("p");
       note.className = "intro-note";
-      note.textContent =
-        "Praproses Bi-LSTM: huruf kecil, pembersihan simbol, penghapusan stopword, dan stemming. IndoBERT memakai teks asli.";
-      act.append(kicker, title, tokWrap, note);
+      note.textContent = "Sementara IndoBERT membaca teks asli secara utuh untuk menangkap konteks kalimat.";
+      act.append(kicker, title, compareBox, note);
     } else if (step === 2) {
       const kicker = document.createElement("span");
       kicker.className = "intro-kicker";
-      kicker.textContent = "03 · Keputusan (IndoBERT · /api/predict)";
+      kicker.textContent = "03 · Keputusan (IndoBERT · Data Asli)";
 
       if (modelsError || predictError) {
         const err = document.createElement("p");
@@ -206,7 +281,7 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
       } else if (!predictResult) {
         const wait = document.createElement("p");
         wait.className = "intro-quote";
-        wait.textContent = "Menunggu respons asli /api/predict (IndoBERT)...";
+        typeIntoElement(wait, "Menghitung skor dari model IndoBERT...", typingTimers);
         act.append(kicker, wait);
         ensureDecisionLoaded();
       } else {
@@ -218,7 +293,7 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
         const left = document.createElement("div");
         const lbl = document.createElement("div");
         lbl.className = "intro-quote";
-        lbl.textContent = `${predictResult.label} · ${formatPercent(predictResult.prob, 1)}`;
+        typeIntoElement(lbl, `${predictResult.label} · ${formatPercent(predictResult.prob, 1)}`, typingTimers);
         left.appendChild(lbl);
 
         const stamp = document.createElement("div");
@@ -257,7 +332,8 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
       kicker.textContent = "04 · Proyek";
       const title = document.createElement("h2");
       title.className = "intro-quote";
-      title.textContent = "Klasifikasi Komentar Layanan Pemerintah";
+      typeIntoElement(title, "Klasifikasi Komentar Layanan Pemerintah", typingTimers);
+
       const desc = document.createElement("p");
       desc.className = "intro-note";
       desc.textContent =
@@ -270,6 +346,7 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
         ["2", "model (Bi-LSTM & IndoBERT)"],
       ].forEach(([val, lbl]) => {
         const box = document.createElement("div");
+        box.className = "intro-stat-card";
         const v = document.createElement("div");
         v.className = "intro-stat-val";
         v.textContent = val;
@@ -284,10 +361,13 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
       const kicker = document.createElement("span");
       kicker.className = "intro-kicker";
       kicker.textContent = "05 · Tim";
+      const heading = document.createElement("h2");
+      heading.className = "intro-quote";
+      typeIntoElement(heading, "Disusun oleh Kelompok 6", typingTimers);
       const grid = document.createElement("div");
       grid.className = "intro-team-grid";
       renderTeamSection(grid);
-      act.append(kicker, grid);
+      act.append(kicker, heading, grid);
     }
 
     stage.appendChild(act);
@@ -334,7 +414,6 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
   document.addEventListener("keydown", onKeyDown);
 
   renderStep();
-  // Prefetch decision during act 1-2 so act 3 feels instant
   ensureDecisionLoaded();
   skipBtn.focus();
 

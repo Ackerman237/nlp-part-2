@@ -27,6 +27,23 @@ body.intro-active .ep-panel {
   pointer-events: none;
 }
 
+.intro-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--hairline);
+  z-index: 61;
+}
+
+.intro-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform 350ms var(--ease-out);
+}
+
 .intro-topbar {
   max-width: 1100px;
   width: 100%;
@@ -37,13 +54,43 @@ body.intro-active .ep-panel {
   gap: 16px;
 }
 
+.intro-steps-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .intro-indicator {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--grey);
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
+}
+
+.intro-step-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.intro-step-dot {
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--hairline);
+  transition: background-color 200ms ease-out, width 200ms ease-out;
+}
+
+.intro-step-dot.is-done {
+  background: var(--grey);
+}
+
+.intro-step-dot.is-active {
+  width: 36px;
+  background: var(--accent);
 }
 
 .intro-skip {
@@ -99,6 +146,11 @@ body.intro-active .ep-panel {
   color: var(--accent);
 }
 
+.intro-quote-box {
+  border-left: 3px solid var(--accent);
+  padding-left: 20px;
+}
+
 .intro-quote {
   margin: 0;
   font-family: var(--font-display);
@@ -109,11 +161,22 @@ body.intro-active .ep-panel {
   color: var(--ink);
 }
 
+.intro-caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.85em;
+  margin-left: 3px;
+  vertical-align: -0.08em;
+  background: var(--accent);
+  animation: caretBlink 900ms steps(1, end) infinite;
+}
+
 .intro-question {
   margin: 0;
   font-size: clamp(20px, 2.2vw, 28px);
   font-weight: 600;
   color: var(--accent);
+  animation: introEnter 320ms var(--ease-out) 180ms both;
 }
 
 .intro-note {
@@ -122,6 +185,24 @@ body.intro-active .ep-panel {
   line-height: 1.55;
   color: var(--grey);
   max-width: 740px;
+}
+
+.intro-compare-box {
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.intro-compare-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--grey);
 }
 
 .intro-tokens {
@@ -229,11 +310,18 @@ body.intro-active .ep-panel {
 }
 
 .intro-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 32px;
-  padding-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 16px;
   border-top: 1px solid var(--hairline);
+}
+
+.intro-stat-card {
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 16px 20px;
 }
 
 .intro-stat-val {
@@ -247,7 +335,7 @@ body.intro-active .ep-panel {
 .intro-stat-lbl {
   font-size: 14px;
   color: var(--grey);
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 .intro-team-grid {
@@ -301,17 +389,12 @@ body.intro-active .ep-panel {
 }
 
 @media (max-width: 768px) {
-  body.intro-active {
-  overflow: hidden;
-}
-
-body.intro-active .ep-fab,
-body.intro-active .ep-panel {
-  display: none !important;
-}
-
-.intro-overlay {
+  .intro-overlay {
     padding: 20px;
+  }
+
+  .intro-step-dots {
+    display: none;
   }
 
   .intro-bar-row {
@@ -319,6 +402,7 @@ body.intro-active .ep-panel {
     font-size: 13px;
   }
 
+  .intro-stats,
   .intro-team-grid {
     grid-template-columns: 1fr;
   }
@@ -326,10 +410,13 @@ body.intro-active .ep-panel {
 
 @media (prefers-reduced-motion: reduce) {
   .intro-overlay,
+  .intro-progress-fill,
   .intro-act,
+  .intro-question,
   .intro-token,
   .intro-stamp,
-  .intro-bar-fill {
+  .intro-bar-fill,
+  .intro-caret {
     animation: none !important;
     transition: none !important;
   }
