@@ -23,7 +23,7 @@ function createChevronSvg() {
   return svg;
 }
 
-export function renderTurnsList(container, turns, { onRetryExplain, onToggleCollapse }) {
+export function renderTurnsList(container, turns, { onRetryExplain, onRetryTurn, onToggleCollapse }) {
   // Clean up any active loading timers attached to previous DOM nodes
   container.querySelectorAll("[data-has-loader]").forEach((node) => {
     if (typeof node._destroyLoader === "function") node._destroyLoader();
@@ -34,6 +34,7 @@ export function renderTurnsList(container, turns, { onRetryExplain, onToggleColl
     const isFirstTurn = idx === 0;
     const article = document.createElement("article");
     article.className = "turn";
+    article.dataset.turn = String(turn.id);
 
     if (turn.collapsed && turn.predict) {
       const bar = document.createElement("button");
@@ -103,8 +104,34 @@ export function renderTurnsList(container, turns, { onRetryExplain, onToggleColl
     bubble.append(meta, textEl);
     body.appendChild(bubble);
 
-    // Assistant result
-    if (turn.status === "predicting") {
+    if (turn.status === "out_of_domain" || turn.status === "error") {
+      const oodBox = document.createElement("div");
+      oodBox.className = "ood-error-card";
+      oodBox.setAttribute("role", "alert");
+
+      const badge = document.createElement("span");
+      badge.className = "ood-badge";
+      badge.textContent = turn.status === "out_of_domain" ? "Di Luar Topik Layanan" : "Gagal Memproses";
+
+      const title = document.createElement("h2");
+      title.className = "ood-title";
+      title.textContent = turn.status === "out_of_domain" ? "Komentar tidak dapat diklasifikasikan" : "Permintaan gagal";
+
+      const msg = document.createElement("p");
+      msg.className = "ood-msg";
+      msg.textContent = turn.errorMessage || STRINGS.genericError;
+
+      oodBox.append(badge, title, msg);
+      if (turn.status === "error" && typeof onRetryTurn === "function") {
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "retry-link";
+        retry.textContent = STRINGS.retry;
+        retry.addEventListener("click", () => onRetryTurn(turn));
+        oodBox.appendChild(retry);
+      }
+      body.appendChild(oodBox);
+    } else if (turn.status === "predicting") {
       const resultBlock = document.createElement("div");
       resultBlock.className = "result-block";
       const msgs = turn.loadingModel ? STRINGS.loadingModel : STRINGS.loadingPredict;
@@ -140,7 +167,7 @@ export function renderTurnsList(container, turns, { onRetryExplain, onToggleColl
       const labelWrap = document.createElement("div");
       labelWrap.className = "result-label-wrap";
 
-      const labelEl = document.createElement("h3");
+      const labelEl = document.createElement("h2");
       labelEl.className = `result-label ${animatePredict ? "anim-label" : ""}`;
       labelEl.textContent = pred.label;
 

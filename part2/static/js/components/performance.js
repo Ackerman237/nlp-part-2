@@ -280,8 +280,16 @@ export function initPerformanceSection(metrics) {
     renderConfusionMatrix(modelKey);
   }
 
-  tabs.forEach((tab) => {
+  tabs.forEach((tab, idx) => {
     tab.addEventListener("click", () => selectTab(tab.dataset.model));
+    tab.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        const nextIdx = (idx + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+        tabs[nextIdx].focus();
+        selectTab(tabs[nextIdx].dataset.model);
+      }
+    });
   });
 
   window.addEventListener("resize", () => {

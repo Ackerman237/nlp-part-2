@@ -12,7 +12,6 @@ import {
 } from "./components/reveal.js";
 import { initIntro } from "./components/intro.js";
 import { renderTurnsList } from "./components/turn.js";
-import { initThemeToggle } from "./components/theme.js";
 import { store } from "./state.js";
 import { STRINGS } from "./strings.js";
 import { renderTeamSection } from "./team.js";
@@ -83,9 +82,10 @@ function openPanelAndFocus() {
 }
 
 function initTheme() {
-  let theme = null;
+  const paramTheme = new URLSearchParams(window.location.search).get("theme");
+  let theme = paramTheme === "dark" || paramTheme === "light" ? paramTheme : null;
   try {
-    theme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (!theme) theme = localStorage.getItem(THEME_STORAGE_KEY);
   } catch {
     // Ignore
   }
@@ -123,7 +123,11 @@ function renderPanelHistory() {
     const top = document.createElement("div");
     top.className = "ep-history-top";
     const lbl = document.createElement("span");
-    lbl.textContent = turn.predict ? turn.predict.label : "Memproses...";
+    lbl.textContent = turn.predict
+      ? turn.predict.label
+      : turn.status === "out_of_domain"
+        ? "Di Luar Topik"
+        : "Memproses...";
     const prob = document.createElement("span");
     prob.textContent = turn.predict ? `${(turn.predict.prob * 100).toFixed(1).replace(".", ",")}%` : "";
     top.append(lbl, prob);
@@ -166,39 +170,21 @@ function initPanelVisibilityObserver() {
   hiddenTargets.forEach((el) => obs.observe(el));
 }
 
-function updateStatusModel(modelId) {
-  const el = document.getElementById("status-model");
-  if (el) el.textContent = STRINGS.modelNames[modelId] || modelId;
-}
-
-function updateStatusFromModels(modelsRes) {
-  const deviceEl = document.getElementById("status-device");
-  const thresholdEl = document.getElementById("status-threshold");
-  const labelsEl = document.getElementById("status-labels");
-
-  if (deviceEl) {
-    deviceEl.textContent = (modelsRes.device || "cpu").toUpperCase();
-  }
-  if (thresholdEl) {
-    const threshold = typeof modelsRes.threshold === "number" ? modelsRes.threshold : store.threshold;
-    thresholdEl.textContent = `${Math.round(threshold * 100)}%`;
-  }
-  if (labelsEl) {
-    const count = Array.isArray(modelsRes.labels) ? modelsRes.labels.length : 5;
-    labelsEl.textContent = String(count);
-  }
-}
-
 function renderConsole() {
   emptyState.hidden = store.turns.length > 0;
   renderTurnsList(turnsList, store.turns, {
     onRetryExplain: (turn) => runExplainForTurn(turn),
+    onRetryTurn: (turn) => {
+      store.turns = store.turns.filter((t) => t.id !== turn.id);
+      handleSubmit({ text: turn.text, model: turn.model, explainMode: store.explainMode });
+    },
     onToggleCollapse: (turnId) => {
       const target = store.turns.find((t) => t.id === turnId);
       if (target) {
         target.collapsed = !target.collapsed;
         target._justExpanded = !target.collapsed;
         renderConsole();
+        turnsList.querySelector(`[data-turn="${turnId}"] .turn-collapsed-bar`)?.focus();
       }
     },
   });
@@ -231,7 +217,7 @@ async function runExplainForTurn(turn) {
   }
 }
 
-async function handleSubmit({ text, model, explainMode }) {
+async function handleSubmit({ text, model, explainMode, retryCount = 0 }) {
   promptInput.clearError();
   if (activeController) activeController.abort();
 
@@ -300,23 +286,40 @@ async function handleSubmit({ text, model, explainMode }) {
     renderConsole();
   } catch (err) {
     if (err.name === "AbortError") return;
-    if (err instanceof ApiError && err.code === "MODEL_LOADING") {
+    if (err instanceof ApiError && err.code === "MODEL_LOADING" && retryCount < 10) {
       turn.loadingModel = true;
       renderConsole();
       setTimeout(() => {
         if (store.pending === turnId) {
           store.turns = store.turns.filter((t) => t.id !== turnId);
           store.pending = null;
-          handleSubmit({ text, model, explainMode });
+          handleSubmit({ text, model, explainMode, retryCount: retryCount + 1 });
         }
       }, err.retryAfterMs);
       return;
     }
-    store.turns = store.turns.filter((t) => t.id !== turnId);
+    if (err instanceof ApiError && err.code === "OUT_OF_DOMAIN") {
+      turn.status = "out_of_domain";
+      turn.errorMessage = err.message;
+      store.pending = null;
+      promptInput.syncPending();
+      renderConsole();
+      turnsList.lastElementChild?.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "start",
+      });
+      return;
+    }
+    turn.status = "error";
+    turn.errorMessage = err.message || STRINGS.genericError;
     store.pending = null;
     promptInput.syncPending();
     renderConsole();
     promptInput.showError(err.message || STRINGS.genericError);
+    turnsList.lastElementChild?.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "start",
+    });
   } finally {
     if (activeController === controller) {
       activeController = null;
@@ -420,12 +423,16 @@ async function init() {
     renderConsole();
   });
 
+  const introCtrl = initIntro({ examples: store.examples });
+
   try {
     const [modelsRes, examplesRes, metricsRes] = await Promise.all([
       fetchModels(),
       fetch("/static/data/examples.json").then((r) => r.json()),
       fetch("/static/data/metrics.json").then((r) => r.json()),
     ]);
+
+    introCtrl?.updateExamples(examplesRes);
 
     store.device = modelsRes.device || "cpu";
     store.threshold = modelsRes.threshold ?? 0.60;
@@ -444,9 +451,6 @@ async function init() {
           : "Memuat model...";
     }
 
-    updateStatusFromModels(modelsRes);
-    updateStatusModel(store.model);
-
     if (!store.hasSavedExplainMode) {
       store.explainMode = store.device === "cuda" ? "lengkap" : "cepat";
       promptInput.syncExplainChip();
@@ -458,7 +462,8 @@ async function init() {
 
     exampleChipsWrap.replaceChildren();
     if (emptyExampleChipsWrap) emptyExampleChipsWrap.replaceChildren();
-    Object.keys(examplesRes.per_label || {}).forEach((label, idx) => {
+    const labelKeys = Object.keys(examplesRes.per_label || {});
+    labelKeys.forEach((label, idx) => {
       const makeChip = () => {
         const chip = document.createElement("button");
         chip.type = "button";
@@ -477,13 +482,29 @@ async function init() {
       if (emptyExampleChipsWrap) emptyExampleChipsWrap.appendChild(makeChip());
     });
 
+    if (examplesRes.low_confidence_example) {
+      const makeRaguChip = () => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "example-chip";
+        chip.style.setProperty("--chip-delay", `${labelKeys.length * 45}ms`);
+        chip.textContent = "Contoh ragu";
+        chip.addEventListener("click", () => {
+          setPanelExpanded(true);
+          promptInput.fillExample(examplesRes.low_confidence_example);
+        });
+        return chip;
+      };
+      exampleChipsWrap.appendChild(makeRaguChip());
+      if (emptyExampleChipsWrap) emptyExampleChipsWrap.appendChild(makeRaguChip());
+    }
+
     renderHowItWorks(examplesRes);
     initPerformanceSection(metricsRes);
   } catch {
     // Keep UI usable even if static/data fetch fails
   }
 
-  initIntro({ examples: store.examples });
   initRevealObserver();
   renderConsole();
 }

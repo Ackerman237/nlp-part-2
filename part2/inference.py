@@ -18,6 +18,45 @@ _KEYWORDS = {
     "Transportasi Publik": {"bus", "halte", "kereta", "angkot", "transjakarta", "macet", "rute", "stasiun", "jadwal", "transportasi"},
 }
 
+_DOMAIN_TERMS = {
+    # Umum layanan publik & keluhan aplikasi pemerintah
+    "layanan", "layan", "pelayanan", "pemerintah", "negara", "publik", "dinas", "kantor",
+    "petugas", "staf", "aplikasi", "apk", "app", "apps", "appssnya", "sistem", "server",
+    "login", "log", "akun", "daftar", "otp", "qr", "kode", "billing", "error", "eror",
+    "bug", "ngebug", "macet", "gagal", "lapor", "laporan", "absen", "foto", "unggah",
+    "upload", "update", "perbaiki", "baik", "bantu", "pajak", "bayar", "qris", "saldo",
+    "antre", "antrean", "antri", "antrian", "validasi", "verifikasi", "pengguna", "warga",
+    # Infrastruktur
+    "jalan", "jln", "rusak", "lubang", "berlubang", "jembatan", "lampu", "pju", "drainase",
+    "banjir", "aspal", "trotoar", "jalankita", "infrastruktur", "bangun", "pembangunan",
+    "kordinat", "lokasi", "mudik",
+    # Kesehatan
+    "puskesmas", "dokter", "obat", "rumah", "sakit", "rs", "bpjs", "pasien", "sehat",
+    "kesehatan", "klinik", "reimbursement", "rujukan", "gigi", "medis", "ckg", "mensos",
+    # Pelayanan Administrasi
+    "ktp", "ikd", "kk", "sim", "paspor", "pasport", "loket", "surat", "izin", "dukcapil",
+    "disdukcapil", "kecamatan", "camat", "kelurahan", "lurah", "desa", "domisili",
+    "berkas", "dokumen", "samsat", "administrasi", "pungli", "rekening",
+    # Pendidikan
+    "sekolah", "guru", "kuliah", "kampus", "kmpus", "beasiswa", "siswa", "murid",
+    "kurikulum", "kelas", "buku", "ujian", "pendidikan", "didik", "ppdb", "kip",
+    "dabos", "sma", "sd", "smp", "negeri", "swasta", "ajar", "modul", "gtk", "serdik",
+    # Transportasi Publik
+    "bus", "busway", "buswayy", "halte", "kereta", "kai", "angkot", "transjakarta", "tj",
+    "jaklingko", "supir", "sopir", "rute", "stasiun", "jadwal", "tiket", "transportasi",
+    "armada", "pemberhentian", "perjalanan", "penumpang", "tap", "track",
+}
+
+
+class OutOfDomainError(Exception):
+    def __init__(self):
+        super().__init__(
+            "Teks ini berada di luar 5 bidang layanan pemerintah yang dikenali model "
+            "(Infrastruktur, Kesehatan, Pelayanan Administrasi, Pendidikan, dan Transportasi Publik). "
+            "Coba masukkan komentar terkait fasilitas jalan, puskesmas/BPJS, pengurusan KTP/dokumen, "
+            "sekolah/pendidikan, atau transportasi umum."
+        )
+
 
 class ModelNotReadyError(Exception):
     def __init__(self, retry_after_ms=1000):
@@ -278,10 +317,25 @@ class ModelRegistry:
             probs = torch.softmax(logits, dim=-1).cpu().tolist()
         return probs
 
+    def _is_in_domain(self, text):
+        raw_tokens = set(re.findall(r"[a-z]+", text.lower()))
+        if raw_tokens & _DOMAIN_TERMS:
+            return True
+        if not self.fake_mode:
+            try:
+                stemmed = set(for_bilstm(text)["tokens"])
+                if stemmed & _DOMAIN_TERMS:
+                    return True
+            except Exception:
+                pass
+        return False
+
     def predict(self, text, model_id):
         self._ensure_ready(model_id)
 
         norm = self._norm_text(text)
+        if not self._is_in_domain(norm):
+            raise OutOfDomainError()
         cache_key = (model_id, norm, "predict", 0)
         cached = self._cache_get(cache_key)
         if cached is not None:

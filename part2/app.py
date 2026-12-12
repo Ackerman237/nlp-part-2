@@ -2,7 +2,7 @@ import os
 from flask import Flask, jsonify, render_template, request
 
 from config import EXPLAIN_LIMITS, LABELS, MAX_BODY_BYTES, MAX_CHARS, THRESHOLD
-from inference import ModelNotReadyError, ModelRegistry
+from inference import ModelNotReadyError, ModelRegistry, OutOfDomainError
 
 
 def create_app(fake_mode=None):
@@ -69,6 +69,8 @@ def create_app(fake_mode=None):
         try:
             app.logger.info("predict model=%s len=%d", model_id, len(text))
             return jsonify(registry.predict(text, model_id))
+        except OutOfDomainError as exc:
+            return error_response(422, "OUT_OF_DOMAIN", str(exc))
         except ModelNotReadyError as exc:
             return error_response(
                 503,
@@ -93,6 +95,8 @@ def create_app(fake_mode=None):
         try:
             app.logger.info("explain model=%s len=%d max_words=%d", model_id, len(text), max_words)
             return jsonify(registry.explain(text, model_id, max_words=max_words))
+        except OutOfDomainError as exc:
+            return error_response(422, "OUT_OF_DOMAIN", str(exc))
         except ModelNotReadyError as exc:
             return error_response(
                 503,

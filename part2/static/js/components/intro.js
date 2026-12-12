@@ -35,6 +35,7 @@ export function initIntro({ examples, onModelsUpdate } = {}) {
 
   const params = new URLSearchParams(window.location.search);
   const forceShow = params.get("intro") === "1";
+  const forceHide = params.get("intro") === "0";
 
   let alreadySeen = false;
   try {
@@ -43,12 +44,12 @@ export function initIntro({ examples, onModelsUpdate } = {}) {
     // Ignore storage errors
   }
 
-  if (alreadySeen && !forceShow) {
+  if (forceHide || (alreadySeen && !forceShow)) {
     root.hidden = true;
     return;
   }
 
-  const sampleText =
+  let sampleText =
     examples?.per_label?.Infrastruktur?.[0] ||
     "Jalan berlubang di depan pasar sudah berbulan-bulan rusak dan belum ada perbaikan aspal.";
 
@@ -121,6 +122,11 @@ export function initIntro({ examples, onModelsUpdate } = {}) {
     document.removeEventListener("keydown", onKeyDown);
     setTimeout(() => {
       root.hidden = true;
+      const heroTitle = document.getElementById("hero-title");
+      if (heroTitle) {
+        heroTitle.setAttribute("tabindex", "-1");
+        heroTitle.focus();
+      }
     }, 250);
   }
 
@@ -326,4 +332,16 @@ export function initIntro({ examples, onModelsUpdate } = {}) {
   document.addEventListener("keydown", onKeyDown);
 
   renderStep();
+  // Prefetch decision during act 1-2 so act 3 feels instant
+  ensureDecisionLoaded();
+  skipBtn.focus();
+
+  return {
+    updateExamples(nextExamples) {
+      if (nextExamples?.per_label?.Infrastruktur?.[0]) {
+        sampleText = nextExamples.per_label.Infrastruktur[0];
+        if (step === 0 || step === 1) renderStep();
+      }
+    },
+  };
 }

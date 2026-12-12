@@ -79,6 +79,14 @@ def test_predict_errors(client):
     assert r_bad_model.get_json()["error"]["code"] == "BAD_MODEL"
 
 
+def test_predict_out_of_domain_returns_422(client):
+    res = client.post("/api/predict", json={"text": "siapa juara ucl 2029", "model": "indobert"})
+    assert res.status_code == 422
+    data = res.get_json()
+    assert data["error"]["code"] == "OUT_OF_DOMAIN"
+    assert "5 bidang" in data["error"]["message"]
+
+
 def test_model_loading_returns_503(monkeypatch):
     monkeypatch.setenv("LAZY_INDOBERT", "1")
     app = create_app(fake_mode=False)

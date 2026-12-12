@@ -8,7 +8,13 @@ export class ApiError extends Error {
 }
 
 async function requestJson(url, options = {}) {
-  const res = await fetch(url, options);
+  let res;
+  try {
+    res = await fetch(url, options);
+  } catch (e) {
+    if (e.name === "AbortError") throw e;
+    throw new ApiError("Gagal memproses. Coba lagi.", { code: "NETWORK", status: 0 });
+  }
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     throw new ApiError(data?.error?.message || "Gagal memproses. Coba lagi.", {
