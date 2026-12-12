@@ -1,13 +1,13 @@
 import { prefersReducedMotion } from "../format.js";
 
-const TYPE_MS = 34;
-const LINE_GAP_MS = 140;
-const CARET_HOLD_MS = 1300;
+const TYPE_MS = 22;
+const LINE_GAP_MS = 90;
+const CARET_HOLD_MS = 1600;
 
 /**
  * Reveals the hero title character by character. Characters are rendered up
- * front (opacity 0), so typing never reflows the headline. The caret is an
- * absolutely positioned overlay that follows the last revealed glyph.
+ * front (opacity 0), so typing never reflows the headline. Replays cleanly
+ * whenever #hero re-enters the viewport on scroll.
  */
 export function initHeroTyping() {
   const hero = document.getElementById("hero");
@@ -41,26 +41,39 @@ export function initHeroTyping() {
   lines[0].appendChild(caret);
 
   let done = false;
-  let started = false;
+  let running = false;
   let hideTimer = 0;
+  let hasLeftViewport = false;
   const timers = [];
-
-  function placeCaret(entry) {
-    const charRect = entry.el.getBoundingClientRect();
-    const lineRect = entry.line.getBoundingClientRect();
-    caret.style.height = `${charRect.height * 0.76}px`;
-    caret.style.transform =
-      `translate(${charRect.right - lineRect.left + charRect.width * 0.08}px, ` +
-      `${charRect.top - lineRect.top + charRect.height * 0.14}px)`;
-  }
 
   function clearTimers() {
     while (timers.length) window.clearTimeout(timers.pop());
+    window.clearTimeout(hideTimer);
+  }
+
+  function measurePositions() {
+    const lineRects = new Map();
+    lines.forEach((l) => lineRects.set(l, l.getBoundingClientRect()));
+    return timeline.map((entry) => {
+      const charRect = entry.el.getBoundingClientRect();
+      const lineRect = lineRects.get(entry.line);
+      return {
+        h: charRect.height * 0.76,
+        x: charRect.right - lineRect.left + charRect.width * 0.08,
+        y: charRect.top - lineRect.top + charRect.height * 0.14,
+      };
+    });
+  }
+
+  function placeCaret(pos) {
+    if (!pos) return;
+    caret.style.height = `${pos.h}px`;
+    caret.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
   }
 
   function finish(instant = false) {
-    if (done) return;
     done = true;
+    running = false;
     clearTimers();
     timeline.forEach((entry) => entry.el.classList.add("is-on"));
     title.classList.add("is-done");
@@ -78,48 +91,69 @@ export function initHeroTyping() {
     }, CARET_HOLD_MS);
   }
 
+  function resetForReplay() {
+    clearTimers();
+    done = false;
+    running = false;
+    timeline.forEach((entry) => entry.el.classList.remove("is-on"));
+    title.classList.remove("is-done");
+    caret.classList.remove("is-blinking", "is-gone", "is-visible");
+    lines[0].appendChild(caret);
+  }
+
   function start() {
-    if (done || started) return;
-    started = true;
+    if (running) return;
+    if (done) resetForReplay();
+    running = true;
+
+    const positions = measurePositions();
     caret.classList.add("is-visible");
 
-    const last = timeline[timeline.length - 1];
-    timeline.forEach((entry) => {
+    const lastIdx = timeline.length - 1;
+    timeline.forEach((entry, idx) => {
       timers.push(
         window.setTimeout(() => {
-          if (done) return;
           entry.el.classList.add("is-on");
           if (entry.line !== caret.parentNode) entry.line.appendChild(caret);
-          placeCaret(entry);
-          if (entry === last) finish();
+          placeCaret(positions[idx]);
+          if (idx === lastIdx) finish(false);
         }, entry.at)
       );
     });
   }
 
-  const skip = () => finish(true);
+  if (prefersReducedMotion()) {
+    finish(true);
+    return { skip: () => finish(true), destroy: clearTimers };
+  }
 
-  if (prefersReducedMotion() || (window.location.hash && window.location.hash !== "#top")) {
-    skip();
+  const begin = () => window.setTimeout(start, 0);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(begin).catch(begin);
+    timers.push(window.setTimeout(start, 800));
   } else {
-    const begin = () => window.setTimeout(start, 0);
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(begin).catch(begin);
-      timers.push(window.setTimeout(start, 1200));
-    } else {
-      begin();
-    }
-    ["pointerdown", "keydown", "wheel"].forEach((type) => {
-      window.addEventListener(type, skip, { once: true, passive: true });
-    });
-    window.addEventListener("scroll", skip, { once: true, passive: true });
+    begin();
+  }
+
+  if ("IntersectionObserver" in window) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) {
+            hasLeftViewport = true;
+          } else if (hasLeftViewport) {
+            hasLeftViewport = false;
+            start();
+          }
+        });
+      },
+      { threshold: 0.35 }
+    );
+    obs.observe(hero);
   }
 
   return {
-    skip,
-    destroy() {
-      clearTimers();
-      window.clearTimeout(hideTimer);
-    },
+    skip: () => finish(true),
+    destroy: clearTimers,
   };
 }
