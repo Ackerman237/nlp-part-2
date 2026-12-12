@@ -8,6 +8,8 @@ from inference import ModelNotReadyError, ModelRegistry
 def create_app(fake_mode=None):
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = MAX_BODY_BYTES
+    app.config["TEMPLATES_AUTO_RELOAD"] = True
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
     registry = ModelRegistry(fake_mode=fake_mode)
 
     def error_response(status, code, message, extra=None):

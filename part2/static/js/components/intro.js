@@ -63,6 +63,7 @@ export function initIntro({ examples, onModelsUpdate } = {}) {
   root.replaceChildren();
   root.className = "intro-overlay";
   root.hidden = false;
+  document.body.classList.add("intro-active");
 
   // Top bar
   const topbar = document.createElement("div");
@@ -107,6 +108,7 @@ export function initIntro({ examples, onModelsUpdate } = {}) {
       // Ignore
     }
     root.classList.add("is-closing");
+    document.body.classList.remove("intro-active");
     document.removeEventListener("keydown", onKeyDown);
     setTimeout(() => {
       root.hidden = true;
