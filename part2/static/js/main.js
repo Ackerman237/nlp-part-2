@@ -172,7 +172,9 @@ function initPanelVisibilityObserver() {
 
 function renderConsole() {
   const isBolt = Boolean(document.querySelector(".bolt-process-section"));
+  const resultsStage = document.getElementById("results-stage");
   if (emptyState) emptyState.hidden = isBolt || store.turns.length > 0;
+  if (resultsStage && isBolt) resultsStage.hidden = store.turns.length === 0;
   if (clearBtn) clearBtn.hidden = store.turns.length === 0;
   renderTurnsList(turnsList, store.turns, {
     onRetryExplain: (turn) => runExplainForTurn(turn),
