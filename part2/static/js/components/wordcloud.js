@@ -15,6 +15,12 @@ export function createExplainBlock(explain, { animate = true } = {}) {
   const maxPosWeight = Math.max(0, ...explain.words.map((w) => w.weight));
   const noDominant = maxPosWeight < 0.01;
 
+  const formatDrop = (w) => {
+    const pts = w.weight * 100;
+    const dec = pts < 1 ? 2 : 1;
+    return `Dihapus: selisih -${pts.toFixed(dec).replace(".", ",")} poin persen`;
+  };
+
   const sentence = document.createElement("div");
   sentence.className = `highlighted-sentence ${noDominant ? "is-muted" : ""}`;
 
@@ -26,7 +32,7 @@ export function createExplainBlock(explain, { animate = true } = {}) {
       mark.textContent = w.word;
       const alpha = noDominant ? 0.06 : 0.12 + 0.36 * w.norm;
       mark.style.backgroundColor = `rgba(var(--console-mark-rgb), ${alpha.toFixed(2)})`;
-      mark.title = `Dihapus: selisih -${(w.weight * 100).toFixed(1).replace(".", ",")} poin persen`;
+      mark.title = formatDrop(w);
       marksByIndex.set(w.i, mark);
       sentence.appendChild(mark);
     } else {
@@ -35,12 +41,17 @@ export function createExplainBlock(explain, { animate = true } = {}) {
   });
   block.appendChild(sentence);
 
-  const cloudWords = noDominant
-    ? []
-    : [...explain.words]
-        .filter((w) => w.weight >= 0.005)
-        .sort((a, b) => b.weight - a.weight)
-        .slice(0, 8);
+  if (noDominant) {
+    const note = document.createElement("p");
+    note.className = "soft-hint";
+    note.textContent = STRINGS.wcNone;
+    block.appendChild(note);
+  }
+
+  const cloudWords = [...explain.words]
+    .filter((w) => w.weight > 0)
+    .sort((a, b) => b.weight - a.weight)
+    .slice(0, 8);
 
   const cloud = document.createElement("div");
   cloud.className = "wordcloud";
@@ -69,7 +80,7 @@ export function createExplainBlock(explain, { animate = true } = {}) {
       btn.className = `wc-word tier-${tierForNorm(w.norm)} ${order === 0 ? "is-strongest" : ""} ${animate ? "anim-word" : ""}`;
       btn.style.setProperty("--word-delay", `${order * 50}ms`);
       btn.textContent = w.word;
-      const dropText = `Dihapus: selisih -${(w.weight * 100).toFixed(1).replace(".", ",")} poin persen`;
+      const dropText = formatDrop(w);
       btn.title = dropText;
 
       const tooltip = document.createElement("span");
