@@ -225,7 +225,7 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
         stamp.className = "intro-stamp";
         const stampInner = document.createElement("div");
         stampInner.className = "intro-stamp-inner";
-        stampInner.textContent = predictResult.label;
+        stampInner.textContent = "TERKLASIFIKASI";
         stamp.appendChild(stampInner);
         top.append(left, stamp);
 

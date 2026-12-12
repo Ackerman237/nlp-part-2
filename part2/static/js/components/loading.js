@@ -36,9 +36,10 @@ function createDotsSvg() {
   return svg;
 }
 
-export function createLoadingIndicator(messages, { delayDotsMs = 0 } = {}) {
+export function createLoadingIndicator(messages, { delayDotsMs = 0, delayRowMs = 0 } = {}) {
   const row = document.createElement("div");
   row.className = "loading-row";
+  if (delayRowMs > 0) row.hidden = true;
 
   const dotsWrap = document.createElement("span");
   dotsWrap.hidden = delayDotsMs > 0;
@@ -49,6 +50,13 @@ export function createLoadingIndicator(messages, { delayDotsMs = 0 } = {}) {
   textEl.textContent = messages[0] || "";
 
   row.append(dotsWrap, textEl);
+
+  let rowTimer = null;
+  if (delayRowMs > 0) {
+    rowTimer = setTimeout(() => {
+      row.hidden = false;
+    }, delayRowMs);
+  }
 
   let dotsTimer = null;
   if (delayDotsMs > 0) {
@@ -73,6 +81,7 @@ export function createLoadingIndicator(messages, { delayDotsMs = 0 } = {}) {
   return {
     el: row,
     destroy() {
+      if (rowTimer) clearTimeout(rowTimer);
       if (dotsTimer) clearTimeout(dotsTimer);
       if (rotateTimer) clearInterval(rotateTimer);
     },

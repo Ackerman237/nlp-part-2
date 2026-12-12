@@ -135,7 +135,7 @@ export function renderTurnsList(container, turns, { onRetryExplain, onRetryTurn,
       const resultBlock = document.createElement("div");
       resultBlock.className = "result-block";
       const msgs = turn.loadingModel ? STRINGS.loadingModel : STRINGS.loadingPredict;
-      const loader = createLoadingIndicator(msgs, { delayDotsMs: 200 });
+      const loader = createLoadingIndicator(msgs, { delayDotsMs: 200, delayRowMs: 120 });
       resultBlock.dataset.hasLoader = "1";
       resultBlock._destroyLoader = loader.destroy;
       resultBlock.appendChild(loader.el);

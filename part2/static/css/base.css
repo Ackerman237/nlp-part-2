@@ -58,7 +58,7 @@ body {
 
 .label-caps {
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 16px;
   letter-spacing: 0.08em;
@@ -225,24 +225,6 @@ body {
   border-radius: var(--radius);
   color: var(--ink);
   cursor: pointer;
-}
-
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  background: transparent;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  color: var(--ink);
-  cursor: pointer;
-  transition: border-color 150ms ease-out, color 150ms ease-out;
-}
-
-.theme-toggle:hover {
-  border-color: var(--ink);
 }
 
 .theme-toggle svg {

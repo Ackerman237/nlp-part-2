@@ -508,8 +508,8 @@ body.panel-out-of-scope .ep-fab {
 
 .stamp-inner {
   border: 1px solid currentColor;
-  padding: 3px 8px;
-  font-size: 10px;
+  padding: 4px 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -524,7 +524,7 @@ body.panel-out-of-scope .ep-fab {
 
 .stamp-sub {
   display: block;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.06em;
   opacity: 0.85;
 }
@@ -638,7 +638,7 @@ body.panel-out-of-scope .ep-fab {
   position: absolute;
   top: -18px;
   left: 4px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--console-muted);
   white-space: nowrap;
 }
@@ -818,7 +818,7 @@ body.panel-out-of-scope .ep-fab {
   resize: none;
   color: var(--panel-text);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   transition: height 150ms ease-out, opacity 150ms ease-out;
 }
@@ -859,14 +859,14 @@ body.panel-out-of-scope .ep-fab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 32px;
-  padding: 4px 10px;
+  min-height: 36px;
+  padding: 5px 12px;
   background: var(--panel-bg);
   color: var(--panel-text);
   border: 1px solid var(--panel-border);
   border-radius: var(--radius-pill);
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: border-color 150ms ease-out;
