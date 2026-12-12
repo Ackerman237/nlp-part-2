@@ -365,6 +365,7 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
       d.classList.toggle("is-done", idx < step);
     });
 
+    btns.hidden = step === 0;
     prevBtn.hidden = step === 0;
     nextBtn.textContent = step === totalSteps - 1 ? "Mulai demo →" : "Lanjut →";
     stage.replaceChildren();

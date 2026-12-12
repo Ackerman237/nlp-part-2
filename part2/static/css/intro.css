@@ -506,20 +506,32 @@ body.intro-active .ep-panel {
 }
 
 .intro-btn-primary {
-  min-height: 44px;
-  padding: 10px 20px;
-  background: var(--accent);
-  color: #FFFFFF;
-  border: none;
-  border-radius: var(--radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 18px;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  border-radius: 9999px;
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition: border-color 150ms ease-out, color 150ms ease-out, background-color 150ms ease-out;
 }
 
 .intro-btn-primary:hover {
-  background: var(--accent-hover);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.intro-nav-btns .intro-skip {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  font-size: 14px;
 }
 
 @media (max-width: 768px) {
