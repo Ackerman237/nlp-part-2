@@ -349,6 +349,9 @@ function initTopbarNavigation() {
 
 async function init() {
   initTheme();
+  initHeroTyping();
+  initScrollProgress();
+  initMarquee();
   renderTeamSection(document.getElementById("team-grid-root"));
   modelChip = initModelChip();
   promptInput = initPromptInput({
