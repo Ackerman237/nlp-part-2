@@ -11,6 +11,7 @@ import {
   initScrollProgress,
 } from "./components/reveal.js";
 import { initIntro } from "./components/intro.js";
+import { createStampSlam } from "./components/stamp-slam.js";
 import { renderTurnsList } from "./components/turn.js";
 import { store } from "./state.js";
 import { STRINGS } from "./strings.js";
@@ -426,9 +427,25 @@ async function init() {
     renderConsole();
   });
 
+  function mountHeroVisuals() {
+    initHeroTyping();
+    const heroStampSlot = document.getElementById("hero-stamp-slot");
+    if (heroStampSlot && heroStampSlot.childElementCount === 0) {
+      heroStampSlot.appendChild(
+        createStampSlam({
+          title: "TERKLASIFIKASI",
+          sub: "KELOMPOK 6",
+          tone: "default",
+          animate: true,
+        })
+      );
+      document.querySelector(".hero-top")?.classList.add("anim-stamp-shake");
+    }
+  }
+
   const introCtrl = initIntro({
     examples: store.examples,
-    onClose: () => initHeroTyping(),
+    onClose: mountHeroVisuals,
     onShortcut: (text) => {
       if (!text) return;
       promptInput.fillExample(text);

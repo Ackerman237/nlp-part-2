@@ -39,16 +39,19 @@
   color: var(--ink);
 }
 
-.hero-stamp {
+.hero-stamp,
+.hero-stamp-slot {
   position: absolute;
   top: 12px;
   right: 0;
-  transform: rotate(-5deg);
-  padding: 4px;
-  border: 1px solid var(--accent-text);
-  border-radius: var(--radius-sm);
-  color: var(--accent-text);
+  z-index: 2;
   pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .hero-stamp-slot {
+    display: none;
+  }
 }
 
 .hero-stamp-inner {
