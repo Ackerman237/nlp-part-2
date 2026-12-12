@@ -1,11 +1,70 @@
 import { STRINGS } from "../strings.js";
 
-function tierForNorm(norm) {
-  if (norm >= 0.8) return 5;
-  if (norm >= 0.6) return 4;
-  if (norm >= 0.4) return 3;
-  if (norm >= 0.2) return 2;
+function tierForRank(rank, total, norm) {
+  if (rank === 0) return 5;
+  if (rank <= 2 || norm >= 0.65) return 4;
+  if (rank <= 5 || norm >= 0.38) return 3;
+  if (rank <= 11 || norm >= 0.15) return 2;
   return 1;
+}
+
+function packWordCloud(cloud, buttons) {
+  const width = cloud.clientWidth || 560;
+  const height = cloud.clientHeight || 240;
+  const cx = width / 2;
+  const cy = height / 2;
+  const placed = [];
+  const pad = 5;
+
+  const overlaps = (r) =>
+    r.left < 4 ||
+    r.right > width - 4 ||
+    r.top < 4 ||
+    r.bottom > height - 4 ||
+    placed.some(
+      (p) =>
+        !(
+          r.right + pad <= p.left ||
+          r.left >= p.right + pad ||
+          r.bottom + pad <= p.top ||
+          r.top >= p.bottom + pad
+        )
+    );
+
+  buttons.forEach((btn, idx) => {
+    const bw = btn.offsetWidth || 60;
+    const bh = btn.offsetHeight || 24;
+
+    if (idx === 0) {
+      const rect = { left: cx - bw / 2, top: cy - bh / 2, right: cx + bw / 2, bottom: cy + bh / 2 };
+      placed.push(rect);
+      btn.style.left = `${Math.round(rect.left)}px`;
+      btn.style.top = `${Math.round(rect.top)}px`;
+      return;
+    }
+
+    let angle = idx * 2.1;
+    let placedRect = null;
+    for (let step = 0; step < 320; step++) {
+      const radius = 10 + step * 1.45;
+      const x = cx + Math.cos(angle) * radius * 1.35 - bw / 2;
+      const y = cy + Math.sin(angle) * radius * 0.68 - bh / 2;
+      const rect = { left: x, top: y, right: x + bw, bottom: y + bh };
+      if (!overlaps(rect)) {
+        placedRect = rect;
+        break;
+      }
+      angle += 0.42;
+    }
+
+    if (placedRect) {
+      placed.push(placedRect);
+      btn.style.left = `${Math.round(placedRect.left)}px`;
+      btn.style.top = `${Math.round(placedRect.top)}px`;
+    } else {
+      btn.hidden = true;
+    }
+  });
 }
 
 export function createExplainBlock(explain, { animate = true } = {}) {
@@ -17,8 +76,9 @@ export function createExplainBlock(explain, { animate = true } = {}) {
 
   const formatDrop = (w) => {
     const pts = w.weight * 100;
-    const dec = pts < 1 ? 2 : 1;
-    return `Dihapus: selisih -${pts.toFixed(dec).replace(".", ",")} poin persen`;
+    const dec = Math.abs(pts) < 1 ? 2 : 1;
+    const sign = pts >= 0 ? "-" : "+";
+    return `Dihapus: selisih ${sign}${Math.abs(pts).toFixed(dec).replace(".", ",")} poin persen`;
   };
 
   const sentence = document.createElement("div");
@@ -48,10 +108,23 @@ export function createExplainBlock(explain, { animate = true } = {}) {
     block.appendChild(note);
   }
 
-  const cloudWords = [...explain.words]
-    .filter((w) => w.weight > 0)
-    .sort((a, b) => b.weight - a.weight)
-    .slice(0, 8);
+  // Deduplicate words (keep highest impact) and include up to 24 words for a dense cloud
+  const seen = new Map();
+  explain.words.forEach((w) => {
+    const clean = w.word.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
+    if (!clean || clean.length < 2) return;
+    const prev = seen.get(clean);
+    if (!prev || Math.abs(w.weight) > Math.abs(prev.weight)) {
+      seen.set(clean, { ...w, displayWord: clean });
+    }
+  });
+
+  const cloudWords = [...seen.values()]
+    .sort((a, b) => {
+      if ((a.weight > 0) !== (b.weight > 0)) return a.weight > 0 ? -1 : 1;
+      return Math.abs(b.weight) - Math.abs(a.weight);
+    })
+    .slice(0, 24);
 
   const cloud = document.createElement("div");
   cloud.className = "wordcloud";
@@ -63,6 +136,7 @@ export function createExplainBlock(explain, { animate = true } = {}) {
     cloud.appendChild(empty);
   } else {
     const buttonsByIndex = new Map();
+    const allButtons = [];
 
     const highlightWord = (idx, active) => {
       marksByIndex.forEach((m, key) => {
@@ -77,9 +151,10 @@ export function createExplainBlock(explain, { animate = true } = {}) {
     cloudWords.forEach((w, order) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `wc-word tier-${tierForNorm(w.norm)} ${order === 0 ? "is-strongest" : ""} ${animate ? "anim-word" : ""}`;
-      btn.style.setProperty("--word-delay", `${order * 50}ms`);
-      btn.textContent = w.word;
+      const tier = tierForRank(order, cloudWords.length, w.norm);
+      btn.className = `wc-word tier-${tier} ${order === 0 ? "is-strongest" : ""} ${animate ? "anim-word" : ""}`;
+      btn.style.setProperty("--word-delay", `${Math.min(order, 12) * 35}ms`);
+      btn.textContent = w.displayWord;
       const dropText = formatDrop(w);
       btn.title = dropText;
 
@@ -110,8 +185,11 @@ export function createExplainBlock(explain, { animate = true } = {}) {
       }
 
       buttonsByIndex.set(w.i, btn);
+      allButtons.push(btn);
       cloud.appendChild(btn);
     });
+
+    requestAnimationFrame(() => packWordCloud(cloud, allButtons));
   }
 
   block.appendChild(cloud);

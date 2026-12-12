@@ -617,33 +617,32 @@ body.panel-out-of-scope .ep-fab {
 }
 
 .wordcloud {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  gap: 4px 18px;
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 18px 8px 6px;
-  text-align: center;
+  position: relative;
+  width: 100%;
+  height: 240px;
+  margin: 8px auto 4px;
+  overflow: hidden;
 }
 
 .wc-word {
+  position: absolute;
   background: transparent;
   border: none;
-  padding: 0 2px;
-  font-family: var(--font-sans);
+  padding: 2px 4px;
+  font-family: var(--font-display), var(--font-sans);
   letter-spacing: -0.02em;
+  line-height: 1;
   color: var(--console-text);
+  white-space: nowrap;
   cursor: default;
   transition: color 150ms ease-out, opacity 150ms ease-out;
 }
 
-.wc-word.tier-5 { font-size: 38px; font-weight: 800; line-height: 1.05; }
-.wc-word.tier-4 { font-size: 30px; font-weight: 700; line-height: 1.1; }
-.wc-word.tier-3 { font-size: 24px; font-weight: 600; line-height: 1.2; }
-.wc-word.tier-2 { font-size: 19px; font-weight: 500; line-height: 1.3; color: var(--console-muted); }
-.wc-word.tier-1 { font-size: 16px; font-weight: 450; line-height: 1.35; color: var(--console-muted); opacity: 0.8; }
+.wc-word.tier-5 { font-size: 46px; font-weight: 800; }
+.wc-word.tier-4 { font-size: 34px; font-weight: 800; }
+.wc-word.tier-3 { font-size: 26px; font-weight: 700; }
+.wc-word.tier-2 { font-size: 19px; font-weight: 600; color: var(--console-muted); }
+.wc-word.tier-1 { font-size: 14px; font-weight: 500; color: var(--console-muted); opacity: 0.85; }
 
 .wc-word.is-strongest {
   color: var(--console-accent);
