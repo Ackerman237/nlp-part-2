@@ -205,8 +205,11 @@ body.intro-active .ep-panel {
 }
 
 .intro-skip {
-  min-height: 40px;
-  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
   background: transparent;
   color: var(--ink);
   border: 1px solid var(--hairline);
@@ -218,9 +221,25 @@ body.intro-active .ep-panel {
   transition: border-color 150ms ease-out, color 150ms ease-out;
 }
 
-.intro-skip:hover {
+.intro-skip:hover,
+.intro-theme-btn:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.intro-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 150ms ease-out, color 150ms ease-out;
 }
 
 .intro-stage {
