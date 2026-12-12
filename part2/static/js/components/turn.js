@@ -243,6 +243,22 @@ export function renderTurnsList(container, turns, { onRetryExplain, onRetryTurn,
         const animateExplain = !turn._explainAnimated;
         turn._explainAnimated = true;
         resultBlock.appendChild(createExplainBlock(turn.explain, { animate: animateExplain }));
+      } else if (turn.status === "done") {
+        const offBox = document.createElement("div");
+        offBox.className = "explain-block";
+        const msg = document.createElement("span");
+        msg.className = "soft-hint";
+        msg.textContent = "Wordcloud & highlight kata sedang dimatikan (Penjelasan: Mati). ";
+        const enableBtn = document.createElement("button");
+        enableBtn.type = "button";
+        enableBtn.className = "retry-link";
+        enableBtn.textContent = "Aktifkan & tampilkan";
+        enableBtn.addEventListener("click", () => {
+          document.getElementById("explain-chip-btn")?.click();
+          onRetryExplain?.(turn);
+        });
+        offBox.append(msg, enableBtn);
+        resultBlock.appendChild(offBox);
       }
 
       const domainNote = document.createElement("p");
