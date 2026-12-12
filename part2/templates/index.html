@@ -11,52 +11,11 @@
   <link rel="stylesheet" href="/static/css/console.css">
   <link rel="stylesheet" href="/static/css/sections.css">
   <link rel="stylesheet" href="/static/css/motion.css">
+  <link rel="stylesheet" href="/static/css/intro.css">
 </head>
 <body id="top">
-  <!-- 0. Splash Loading Screen (SVG Layered Motion + Sliding Doors) -->
-  <div class="muat" id="muat" data-tahap="memuat" aria-hidden="false">
-    <div class="pintu pintu-kiri"></div>
-    <div class="pintu pintu-kanan"></div>
-    <div class="muat-isi">
-      <div class="lambang" role="img" aria-label="Lambang Klasifikasi NLP Kelompok 6">
-        <div class="gema">
-          <svg viewBox="0 0 120 120">
-            <polygon points="60,8 71,33 97,23 87,49 112,60 87,71 97,97 71,87 60,112 49,87 23,97 33,71 8,60 33,49 23,23 49,33" />
-          </svg>
-          <svg viewBox="0 0 120 120">
-            <polygon points="60,8 71,33 97,23 87,49 112,60 87,71 97,97 71,87 60,112 49,87 23,97 33,71 8,60 33,49 23,23 49,33" />
-          </svg>
-          <svg viewBox="0 0 120 120">
-            <polygon points="60,8 71,33 97,23 87,49 112,60 87,71 97,97 71,87 60,112 49,87 23,97 33,71 8,60 33,49 23,23 49,33" />
-          </svg>
-        </div>
-        <svg class="buku-kiri" viewBox="0 0 240 220">
-          <path d="M28 158 C28 110, 62 78, 108 72 L108 176 C70 176, 44 168, 28 158 Z" />
-          <path d="M44 146 C46 114, 70 92, 100 88 L100 164 C72 164, 54 156, 44 146 Z" fill="#14171A" />
-        </svg>
-        <svg class="buku-kanan" viewBox="0 0 240 220">
-          <path d="M212 158 C212 110, 178 78, 132 72 L132 176 C170 176, 196 168, 212 158 Z" />
-          <path d="M196 146 C194 114, 170 92, 140 88 L140 164 C168 164, 186 156, 196 146 Z" fill="#14171A" />
-        </svg>
-        <div class="jalin">
-          <svg viewBox="0 0 240 220">
-            <rect x="115" y="54" width="10" height="126" rx="3" />
-            <rect x="86" y="132" width="68" height="8" rx="3" />
-            <rect x="96" y="150" width="48" height="8" rx="3" />
-          </svg>
-        </div>
-        <svg class="kubah" viewBox="0 0 240 220">
-          <path d="M120 20 L152 52 L138 52 L138 66 L102 66 L102 52 L88 52 Z" />
-        </svg>
-        <svg class="bintang" viewBox="0 0 240 220">
-          <polygon points="120,60 127,78 145,71 138,89 156,96 138,103 145,121 127,114 120,132 113,114 95,121 102,103 84,96 102,89 95,71 113,78" />
-        </svg>
-      </div>
-      <div class="muat-aksi">
-        <p id="muat-pesan">Menyiapkan IndoBERT &amp; Bi-LSTM...</p>
-      </div>
-    </div>
-  </div>
+  <!-- 0. Intro 5 Babak -->
+  <div id="muat" hidden></div>
 
   <!-- 1. Sticky Top Bar -->
   <header class="topbar">
@@ -357,44 +316,7 @@
     <!-- 6. Tim dan Pembimbing -->
     <section id="tim" class="editorial-section">
       <div class="container">
-        <div class="team-grid">
-          <div class="reveal">
-            <h2 class="label-caps team-heading">Dibimbing oleh</h2>
-            <div class="supervisor-list">
-              <div class="supervisor-name">Nur Khofifah Sirajuddin, S.Kom.</div>
-              <div class="supervisor-name">A. Eka Reski Wahyunengsi</div>
-            </div>
-          </div>
-          <div class="reveal">
-            <h2 class="label-caps team-heading">Disusun oleh Kelompok 6</h2>
-            <div class="member-list">
-              <div class="member-row">
-                <span class="member-num">01</span>
-                <div>
-                  <div class="member-name">Maharani</div>
-                  <div class="member-role">Desain UI &amp; Frontend</div>
-                </div>
-                <span class="member-nim">60200124038</span>
-              </div>
-              <div class="member-row">
-                <span class="member-num">02</span>
-                <div>
-                  <div class="member-name">Syukron</div>
-                  <div class="member-role">Pipeline Data &amp; Training Model</div>
-                </div>
-                <span class="member-nim">60200124045</span>
-              </div>
-              <div class="member-row">
-                <span class="member-num">03</span>
-                <div>
-                  <div class="member-name">Dirham</div>
-                  <div class="member-role">Backend API, Inferensi &amp; Optimasi</div>
-                </div>
-                <span class="member-nim">60200124012</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div id="team-grid-root" class="team-grid"></div>
       </div>
     </section>
 

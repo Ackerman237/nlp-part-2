@@ -9,10 +9,12 @@ import {
   initRevealObserver,
   initScrollProgress,
 } from "./components/reveal.js";
+import { initIntro } from "./components/intro.js";
 import { renderTurnsList } from "./components/turn.js";
 import { initThemeToggle } from "./components/theme.js";
 import { store } from "./state.js";
 import { STRINGS } from "./strings.js";
+import { renderTeamSection } from "./team.js";
 
 const emptyState = document.getElementById("empty-state");
 const exampleChipsWrap = document.getElementById("example-chips");
@@ -20,7 +22,6 @@ const turnsList = document.getElementById("turns-list");
 const clearBtn = document.getElementById("clear-btn");
 const menuToggle = document.getElementById("menu-toggle");
 const mobileDrawer = document.getElementById("mobile-drawer");
-const splash = document.getElementById("muat");
 const scrollProgress = document.getElementById("scroll-progress");
 const navStatusText = document.getElementById("nav-status-text");
 const themeToggle = document.getElementById("theme-toggle");
@@ -346,23 +347,9 @@ function initTopbarNavigation() {
   }
 }
 
-function openSplashDoors(startTime) {
-  if (!splash) return;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const minShowMs = reduced ? 150 : 1850;
-  const waitMs = Math.max(0, minShowMs - (performance.now() - startTime));
-  setTimeout(() => {
-    splash.dataset.tahap = "buka";
-    splash.setAttribute("aria-hidden", "true");
-    setTimeout(() => {
-      splash.hidden = true;
-    }, 1250);
-  }, waitMs);
-}
-
 async function init() {
-  const startTime = performance.now();
   initTheme();
+  renderTeamSection(document.getElementById("team-grid-root"));
   modelChip = initModelChip();
   promptInput = initPromptInput({
     modelChip,
@@ -384,7 +371,8 @@ async function init() {
     epMinBtn.addEventListener("click", () => setPanelExpanded(false));
   }
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && epPanel && !epPanel.classList.contains("is-minimized")) {
+    const introOpen = document.getElementById("muat")?.hidden === false;
+    if (!introOpen && e.key === "Escape" && epPanel && !epPanel.classList.contains("is-minimized")) {
       setPanelExpanded(false);
     }
   });
@@ -452,9 +440,9 @@ async function init() {
     // Keep UI usable even if static/data fetch fails
   }
 
+  initIntro({ examples: store.examples });
   initRevealObserver();
   renderConsole();
-  openSplashDoors(startTime);
 }
 
 init();
