@@ -210,10 +210,6 @@
   50%, 100% { opacity: 0; }
 }
 
-.hero-title.is-done .type-caret {
-  animation-play-state: paused;
-}
-
 .js .hero-stamp {
   opacity: 0;
 }

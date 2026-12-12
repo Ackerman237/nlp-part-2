@@ -2,7 +2,6 @@ import { prefersReducedMotion } from "../format.js";
 
 const TYPE_MS = 22;
 const LINE_GAP_MS = 90;
-const CARET_HOLD_MS = 1600;
 
 /**
  * Reveals the hero title character by character. Characters are rendered up
@@ -85,10 +84,6 @@ export function initHeroTyping() {
     }
 
     caret.classList.add("is-blinking");
-    hideTimer = window.setTimeout(() => {
-      caret.classList.remove("is-blinking");
-      caret.classList.add("is-gone");
-    }, CARET_HOLD_MS);
   }
 
   function resetForReplay() {
