@@ -12,17 +12,21 @@ export function createExplainBlock(explain, { animate = true } = {}) {
   const block = document.createElement("div");
   block.className = "explain-block";
 
+  const maxPosWeight = Math.max(0, ...explain.words.map((w) => w.weight));
+  const noDominant = maxPosWeight < 0.01;
+
   const sentence = document.createElement("div");
-  sentence.className = "highlighted-sentence";
+  sentence.className = `highlighted-sentence ${noDominant ? "is-muted" : ""}`;
 
   const marksByIndex = new Map();
   explain.words.forEach((w, idx) => {
     if (idx > 0) sentence.appendChild(document.createTextNode(" "));
-    if (w.norm > 0.05) {
+    if (w.norm > 0.05 && w.weight > 0) {
       const mark = document.createElement("mark");
       mark.textContent = w.word;
-      mark.style.backgroundColor = `rgba(var(--console-mark-rgb), ${(0.12 + 0.36 * w.norm).toFixed(2)})`;
-      mark.title = `Dihapus: skor turun ${(w.weight * 100).toFixed(1).replace(".", ",")} poin`;
+      const alpha = noDominant ? 0.06 : 0.12 + 0.36 * w.norm;
+      mark.style.backgroundColor = `rgba(var(--console-mark-rgb), ${alpha.toFixed(2)})`;
+      mark.title = `Dihapus: selisih -${(w.weight * 100).toFixed(1).replace(".", ",")} poin persen`;
       marksByIndex.set(w.i, mark);
       sentence.appendChild(mark);
     } else {
@@ -31,10 +35,12 @@ export function createExplainBlock(explain, { animate = true } = {}) {
   });
   block.appendChild(sentence);
 
-  const cloudWords = [...explain.words]
-    .filter((w) => w.weight >= 0.005)
-    .sort((a, b) => b.weight - a.weight)
-    .slice(0, 8);
+  const cloudWords = noDominant
+    ? []
+    : [...explain.words]
+        .filter((w) => w.weight >= 0.005)
+        .sort((a, b) => b.weight - a.weight)
+        .slice(0, 8);
 
   const cloud = document.createElement("div");
   cloud.className = "wordcloud";
@@ -63,7 +69,7 @@ export function createExplainBlock(explain, { animate = true } = {}) {
       btn.className = `wc-word tier-${tierForNorm(w.norm)} ${order === 0 ? "is-strongest" : ""} ${animate ? "anim-word" : ""}`;
       btn.style.setProperty("--word-delay", `${order * 50}ms`);
       btn.textContent = w.word;
-      const dropText = `Dihapus: skor turun ${(w.weight * 100).toFixed(1).replace(".", ",")} poin`;
+      const dropText = `Dihapus: selisih -${(w.weight * 100).toFixed(1).replace(".", ",")} poin persen`;
       btn.title = dropText;
 
       const tooltip = document.createElement("span");

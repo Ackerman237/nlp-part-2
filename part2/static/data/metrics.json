@@ -200,7 +200,8 @@
       "train_seconds": 6.28,
       "params": 570305,
       "size_mb": 2.23,
-      "latency_ms_cpu": 2.2
+      "latency_ms_cpu": null,
+      "latency_ms_gpu": 2.2
     },
     "indobert": {
       "name": "IndoBERT",
@@ -311,7 +312,8 @@
       "train_seconds": 213.76,
       "params": 124445189,
       "size_mb": 475.42,
-      "latency_ms_cpu": 18.6
+      "latency_ms_cpu": null,
+      "latency_ms_gpu": 18.6
     }
   }
 }

@@ -27,7 +27,7 @@ export const STRINGS = {
   chartThreshold: "batas yakin 60%",
   wcCaption: "Ukuran kata = seberapa besar kata itu menurunkan skor jika dihapus.",
   wcInfo: "Ini mengukur pengaruh kata pada skor, bukan arti kata. Kata yang sering berpasangan dapat saling menutupi.",
-  wcNone: "Tidak ada satu kata yang dominan; pengaruhnya tersebar.",
+  wcNone: "Tidak ada satu kata yang dominan",
   wcTruncated: (n) => `Hanya ${n} kata pertama yang dianalisis.`,
   explainFailed: "Gagal menghitung pengaruh kata.",
   genericError: "Gagal memproses. Coba lagi.",

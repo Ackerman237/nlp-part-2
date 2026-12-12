@@ -299,7 +299,7 @@ export function initPerformanceSection(metrics) {
       typeof m.f1_macro === "number" ? formatMetric(m.f1_macro) : "-",
       typeof m.train_seconds === "number" && m.train_seconds > 0 ? `${m.train_seconds} dtk` : "-",
       typeof m.size_mb === "number" && m.size_mb > 0 ? `${m.size_mb} MB` : "-",
-      typeof m.latency_ms_cpu === "number" ? `${m.latency_ms_cpu} ms` : "-",
+      typeof (m.latency_ms_gpu ?? m.latency_ms_cpu) === "number" ? `${m.latency_ms_gpu ?? m.latency_ms_cpu} ms` : "-",
     ];
     cells.forEach((text) => {
       const td = document.createElement("td");
