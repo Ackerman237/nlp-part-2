@@ -41,10 +41,14 @@
 .hero-stamp,
 .hero-stamp-slot {
   position: absolute;
-  top: 12px;
-  right: 0;
+  top: 16px;
+  right: 8px;
   z-index: 2;
   pointer-events: none;
+}
+
+.hero-stamp-slot .stamp-slam {
+  width: clamp(220px, 24vw, 310px);
 }
 
 @media (max-width: 768px) {
