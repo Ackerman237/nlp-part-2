@@ -122,7 +122,13 @@ body.intro-active .ep-panel {
 }
 
 :root[data-theme="light"] .intro-crowd-img {
-  opacity: 0.22;
+  opacity: 0.28;
+}
+
+.intro-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .intro-overlay.is-closing {
@@ -668,6 +674,10 @@ body.intro-active .ep-panel {
 
 .intro-composer-box:hover {
   transform: translateY(-2px);
+}
+
+:root[data-theme="light"] .intro-composer-box {
+  box-shadow: 0 20px 44px -16px rgba(11, 13, 18, 0.14);
 }
 
 .intro-composer-border {

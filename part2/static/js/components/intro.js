@@ -248,7 +248,33 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
   skipBtn.type = "button";
   skipBtn.className = "intro-skip";
   skipBtn.textContent = "Lewati";
-  topbar.append(stepsNav, skipBtn);
+
+  const themeBtn = document.createElement("button");
+  themeBtn.type = "button";
+  themeBtn.className = "intro-skip";
+  const syncIntroThemeBtn = () => {
+    const isLight = document.documentElement.dataset.theme === "light";
+    themeBtn.textContent = isLight ? "Mode Gelap" : "Mode Terang";
+    themeBtn.setAttribute("aria-pressed", String(isLight));
+  };
+  syncIntroThemeBtn();
+  themeBtn.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("nlp_part2_theme", next);
+    } catch {
+      // Ignore storage errors
+    }
+    const navToggle = document.getElementById("theme-toggle");
+    if (navToggle) navToggle.setAttribute("aria-pressed", String(next === "dark"));
+    syncIntroThemeBtn();
+  });
+
+  const topActions = document.createElement("div");
+  topActions.className = "intro-top-actions";
+  topActions.append(themeBtn, skipBtn);
+  topbar.append(stepsNav, topActions);
 
   // Stage
   const stage = document.createElement("div");
