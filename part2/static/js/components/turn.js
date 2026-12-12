@@ -150,7 +150,7 @@ export function renderTurnsList(container, turns, { onRetryExplain, onRetryTurn,
       body.appendChild(oodBox);
     } else if (turn.status === "predicting") {
       const resultBlock = document.createElement("div");
-      resultBlock.className = `result-block ${animatePredict ? "anim-stamp-shake" : ""}`;
+      resultBlock.className = "result-block";
       const msgs = turn.loadingModel ? STRINGS.loadingModel : STRINGS.loadingPredict;
       const loader = createLoadingIndicator(msgs, { delayDotsMs: 200, delayRowMs: 120 });
       resultBlock.dataset.hasLoader = "1";
