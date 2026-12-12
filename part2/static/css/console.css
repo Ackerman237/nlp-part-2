@@ -317,10 +317,10 @@
 
 .lb-podium {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 0.94fr 1.12fr 0.94fr;
   align-items: end;
-  gap: 12px;
-  margin: 14px 0 18px;
+  gap: 16px;
+  margin: 22px 0 24px;
 }
 
 .lb-podium-slot {
@@ -449,18 +449,18 @@
 }
 
 .lb-podium-step.is-rank-1 {
-  height: 36px;
+  height: 78px;
   color: var(--accent-text);
   border-color: var(--accent);
-  background: linear-gradient(180deg, rgba(46, 71, 255, 0.2), rgba(46, 71, 255, 0.04));
+  background: linear-gradient(180deg, rgba(46, 71, 255, 0.24), rgba(46, 71, 255, 0.04));
 }
 
 .lb-podium-step.is-rank-2 {
-  height: 26px;
+  height: 44px;
 }
 
 .lb-podium-step.is-rank-3 {
-  height: 20px;
+  height: 18px;
 }
 
 .lb-row-icon {
