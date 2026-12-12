@@ -4,6 +4,100 @@ import { renderTeamSection } from "../team.js";
 
 const INTRO_SESSION_KEY = "nlp_part2_intro_seen";
 
+const CITIZEN_SVGS = [
+  "M30 10a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm-8 18h16l5 22h-6l-2 28h-6l-2-18-2 18h-6l-2-28h-6l5-22Z",
+  "M30 9a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm-10 19h20l3 18-5 2v30h-6l-2-20-2 20h-6V48l-5-2 3-18Z",
+  "M31 10a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Zm-9 17h18l6 20-5 3-3 28h-6l-1-19-2 19h-6l-2-28-5-3 6-20Z",
+  "M29 10a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm-7 18h14l7 21h-5l-3 29h-5l-2-19-2 19h-5l-3-29h-5l7-21Z",
+].map((path, idx) => {
+  const fills = ["#6b7ef9", "#78b8f9", "#5667ff", "#8e96aa"];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 84"><path fill="${fills[idx]}" d="${path}"/></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+});
+
+function mountIntroCrowd(crowd) {
+  const reduced = prefersReducedMotion();
+  const people = [];
+  let mx = 0;
+  let tx = 0;
+  let last = performance.now();
+  let frame = 0;
+
+  const place = (person, anywhere = false) => {
+    person.t = 31 + Math.random() * 54;
+    const width = 96 + (person.t - 31) * 1.9;
+    person.dir = Math.random() < 0.5 ? 1 : -1;
+    person.speed = 10 + Math.random() * 12;
+    person.x = anywhere ? -5 + Math.random() * 110 : person.dir > 0 ? -6 : 105;
+    person.depth = (person.t - 31) / 54;
+
+    person.wrapper.style.top = `${person.t.toFixed(2)}%`;
+    person.wrapper.style.width = `${width.toFixed(1)}px`;
+    person.wrapper.style.height = `${(width * 1.35).toFixed(1)}px`;
+    person.wrapper.style.zIndex = String(Math.floor(person.t));
+
+    person.image.src = CITIZEN_SVGS[Math.floor(Math.random() * CITIZEN_SVGS.length)];
+    person.image.style.filter = `blur(${Math.max(0.2, (78 - person.t) * 0.04).toFixed(2)}px)`;
+    person.image.style.transform = `scaleX(${person.dir})`;
+  };
+
+  for (let i = 0; i < 40; i++) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "intro-crowd-person";
+    const inner = document.createElement("div");
+    inner.className = "intro-crowd-inner";
+    const img = document.createElement("img");
+    img.alt = "";
+    img.draggable = false;
+    img.decoding = "async";
+    img.className = "intro-crowd-img";
+
+    inner.appendChild(img);
+    wrapper.appendChild(inner);
+    crowd.appendChild(wrapper);
+
+    const person = { wrapper, inner, image: img };
+    place(person, true);
+    inner.style.transform = `translate3d(calc(-50% + ${person.x.toFixed(2)}vw), -50%, 0)`;
+    people.push(person);
+  }
+
+  const onPointerMove = (e) => {
+    tx = e.clientX / window.innerWidth - 0.5;
+  };
+  window.addEventListener("pointermove", onPointerMove);
+
+  const animate = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    mx += (tx - mx) * 0.06;
+
+    for (let i = 0; i < people.length; i++) {
+      const person = people[i];
+      if (!reduced) {
+        person.x += person.dir * person.speed * dt;
+        if (person.x > 105 || person.x < -6) place(person, false);
+      }
+      person.inner.style.transform = `translate3d(calc(-50% + ${person.x.toFixed(2)}vw), -50%, 0)`;
+      person.wrapper.style.transform = `translate3d(${(-mx * person.depth * 3).toFixed(2)}vw, 0, 0)`;
+    }
+
+    if (!reduced) {
+      frame = window.requestAnimationFrame(animate);
+    }
+  };
+
+  if (!reduced) {
+    frame = window.requestAnimationFrame(animate);
+  }
+
+  return () => {
+    window.cancelAnimationFrame(frame);
+    window.removeEventListener("pointermove", onPointerMove);
+    crowd.replaceChildren();
+  };
+}
+
 const STOPWORDS_SIMPLE = new Set([
   "saya", "aku", "kami", "kita", "sudah", "telah", "ketika", "saat", "yang",
   "dan", "di", "ke", "dari", "untuk", "itu", "ini", "hal", "menjadi", "secara",
@@ -93,9 +187,14 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
   let predictError = null;
   let predictStarted = false;
   const typingTimers = [];
+  let composerInterval = 0;
 
   function clearTypingTimers() {
     while (typingTimers.length) window.clearTimeout(typingTimers.pop());
+    if (composerInterval) {
+      window.clearInterval(composerInterval);
+      composerInterval = 0;
+    }
   }
 
   root.replaceChildren();
@@ -108,6 +207,16 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
   document.querySelectorAll("header, main, footer, #ep-panel, #ep-fab").forEach((el) => {
     el.inert = true;
   });
+
+  // Background glow orb + walking citizens crowd
+  const glowOrb = document.createElement("div");
+  glowOrb.className = "intro-glow-orb";
+  glowOrb.setAttribute("aria-hidden", "true");
+
+  const crowdLayer = document.createElement("div");
+  crowdLayer.className = "intro-crowd";
+  crowdLayer.setAttribute("aria-hidden", "true");
+  const destroyCrowd = mountIntroCrowd(crowdLayer);
 
   // Top progress line
   const progressTrack = document.createElement("div");
@@ -163,10 +272,11 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
   btns.append(prevBtn, nextBtn);
   bottom.append(hint, btns);
 
-  root.append(progressTrack, topbar, stage, bottom);
+  root.append(glowOrb, crowdLayer, progressTrack, topbar, stage, bottom);
 
   function closeIntro() {
     clearTypingTimers();
+    destroyCrowd();
     try {
       sessionStorage.setItem(INTRO_SESSION_KEY, "1");
     } catch {
@@ -226,20 +336,112 @@ export function initIntro({ examples, onModelsUpdate, onClose } = {}) {
     act.className = "intro-act";
 
     if (step === 0) {
+      act.classList.add("intro-hero");
       const kicker = document.createElement("span");
       kicker.className = "intro-kicker";
-      kicker.textContent = "01 · Masalah";
-      const box = document.createElement("div");
-      box.className = "intro-quote-box";
-      const quote = document.createElement("blockquote");
-      quote.className = "intro-quote";
-      typeIntoElement(quote, `“${sampleText}”`, typingTimers);
-      box.appendChild(quote);
+      kicker.textContent = "01 · Pembukaan & Masalah";
 
-      const q = document.createElement("p");
-      q.className = "intro-question";
-      q.textContent = "Komentar ini harus diteruskan ke bidang mana?";
-      act.append(kicker, box, q);
+      const h1 = document.createElement("h1");
+      h1.className = "intro-hero-title";
+      h1.innerHTML = `Komentar warga,<br>masuk ke <span class="intro-underline-wrap">bidang mana?<svg viewBox="0 0 520 22" preserveAspectRatio="none" class="intro-underline-svg" aria-hidden="true"><defs><linearGradient id="intro-ul-grad" x1="0" x2="1"><stop stop-color="#78B8F9"/><stop offset=".55" stop-color="#5667FF"/><stop offset="1" stop-color="#4D2FF9"/></linearGradient></defs><path pathLength="1" d="M6 14C120 4 300 3 514 12" class="intro-underline-path" stroke="url(#intro-ul-grad)"/></svg></span>`;
+
+      const sub = document.createElement("p");
+      sub.className = "intro-hero-sub";
+      sub.textContent =
+        "Setiap hari ribuan keluhan publik masuk tanpa label. Sistem ini memilah komentar warga secara otomatis ke 5 bidang layanan pemerintah menggunakan Bi-LSTM & IndoBERT.";
+
+      const ctas = document.createElement("div");
+      ctas.className = "intro-hero-ctas";
+
+      const startBtn = document.createElement("button");
+      startBtn.type = "button";
+      startBtn.className = "intro-cta-glow";
+      startBtn.innerHTML = `<span class="intro-cta-sweep" aria-hidden="true"></span><span>Lihat Cara Kerja →</span>`;
+      startBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goNext();
+      });
+
+      const directBtn = document.createElement("button");
+      directBtn.type = "button";
+      directBtn.className = "intro-cta-ghost";
+      directBtn.textContent = "Langsung ke Demo";
+      directBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeIntro();
+      });
+      ctas.append(startBtn, directBtn);
+
+      const compWrap = document.createElement("div");
+      compWrap.className = "intro-composer-wrap";
+      const compCap = document.createElement("p");
+      compCap.className = "intro-composer-caption";
+      compCap.textContent = "Satu kalimat. Dua model. Lima bidang.";
+
+      const compBox = document.createElement("div");
+      compBox.className = "intro-composer-box";
+      const compBorder = document.createElement("div");
+      compBorder.className = "intro-composer-border";
+      compBorder.setAttribute("aria-hidden", "true");
+
+      const compRow = document.createElement("div");
+      compRow.className = "intro-composer-row";
+      const compPrompt = document.createElement("div");
+      compPrompt.className = "intro-composer-prompt";
+      compPrompt.append("Klasifikasikan: ");
+      const thingEl = document.createElement("b");
+      const caretEl = document.createElement("span");
+      caretEl.className = "intro-caret";
+      caretEl.setAttribute("aria-hidden", "true");
+      compPrompt.append(thingEl, caretEl);
+
+      const compGo = document.createElement("button");
+      compGo.type = "button";
+      compGo.className = "intro-composer-go";
+      compGo.textContent = "Proses →";
+      compGo.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goNext();
+      });
+
+      compRow.append(compPrompt, compGo);
+      compBox.append(compBorder, compRow);
+      compWrap.append(compCap, compBox);
+
+      const phrases = [
+        "jalan berlubang di depan sekolah",
+        "antrean puskesmas terlalu lama",
+        "pengurusan KTP masih lambat",
+        "beasiswa siswa belum cair",
+        "bus trans kota sering telat",
+      ];
+      let ti = 0;
+      let ci = phrases[0].length;
+      let deleting = false;
+      thingEl.textContent = phrases[0];
+
+      if (!prefersReducedMotion()) {
+        composerInterval = window.setInterval(() => {
+          const word = phrases[ti];
+          if (!deleting) {
+            ci += 1;
+            if (ci > word.length) {
+              deleting = true;
+              ci = word.length + 10;
+            }
+          } else {
+            ci -= 1;
+            if (ci < 0) {
+              deleting = false;
+              ti = (ti + 1) % phrases.length;
+              ci = 0;
+            }
+          }
+          thingEl.textContent = word.slice(0, Math.max(0, Math.min(ci, word.length)));
+        }, 65);
+      }
+
+      act.append(kicker, h1, sub, ctas, compWrap);
     } else if (step === 1) {
       const kicker = document.createElement("span");
       kicker.className = "intro-kicker";
