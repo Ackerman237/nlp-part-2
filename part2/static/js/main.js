@@ -171,7 +171,9 @@ function initPanelVisibilityObserver() {
 }
 
 function renderConsole() {
-  emptyState.hidden = store.turns.length > 0;
+  const isBolt = Boolean(document.querySelector(".bolt-process-section"));
+  if (emptyState) emptyState.hidden = isBolt || store.turns.length > 0;
+  if (clearBtn) clearBtn.hidden = store.turns.length === 0;
   renderTurnsList(turnsList, store.turns, {
     onRetryExplain: (turn) => runExplainForTurn(turn),
     onRetryTurn: (turn) => {
@@ -428,7 +430,7 @@ async function init() {
     onShortcut: (text) => {
       if (!text) return;
       promptInput.fillExample(text);
-      handleSubmit(text);
+      handleSubmit({ text, model: store.model, explainMode: store.explainMode });
     },
   });
 

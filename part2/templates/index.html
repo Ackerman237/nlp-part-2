@@ -99,165 +99,160 @@
       </div>
     </section>
 
-    <!-- 3. Coba Sendiri (Expandable Floating Panel Left + Result Area Right) -->
-    <section id="coba" class="console-section" aria-label="Konsol klasifikasi komentar">
-      <!-- State 1: Minimized 64x64px FAB -->
-      <button
-        type="button"
-        id="ep-fab"
-        class="ep-fab"
-        title="Coba Sendiri"
-        aria-label="Coba Sendiri"
-        aria-expanded="false"
-        aria-controls="ep-panel"
-        hidden
-      >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-        </svg>
-        <span id="ep-fab-dot" class="ep-fab-dot" hidden aria-hidden="true"></span>
-      </button>
+    <!-- 3. Coba Sendiri (Bolt-Style Dedicated Process Screen + Results Below) -->
+    <section id="coba" class="console-section bolt-process-section" aria-label="Konsol klasifikasi komentar">
+      <div class="bolt-ray-bg" aria-hidden="true">
+        <div class="bolt-ray-glow"></div>
+        <div class="bolt-ray-arcs">
+          <div class="bolt-arc bolt-arc-5"></div>
+          <div class="bolt-arc bolt-arc-4"></div>
+          <div class="bolt-arc bolt-arc-3"></div>
+          <div class="bolt-arc bolt-arc-2"></div>
+          <div class="bolt-arc bolt-arc-1"></div>
+        </div>
+      </div>
 
-      <!-- State 2: Expanded Floating Panel -->
-      <aside id="ep-panel" class="ep-panel" aria-label="Panel Coba Sendiri">
-        <div class="ep-header">
-          <span class="label-caps ep-title">Coba sendiri</span>
-          <div class="ep-header-actions">
-            <button type="button" id="clear-btn" class="ep-btn-ghost">Bersihkan</button>
-            <button type="button" id="ep-min-btn" class="ep-icon-btn" title="Perkecil panel (Esc)" aria-label="Perkecil panel">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="4 14 10 14 10 20"></polyline>
-                <polyline points="20 10 14 10 14 4"></polyline>
-                <line x1="14" y1="10" x2="21" y2="3"></line>
-                <line x1="3" y1="21" x2="10" y2="14"></line>
-              </svg>
-            </button>
-          </div>
+      <div class="bolt-stage">
+        <div class="bolt-badge-wrap">
+          <span class="bolt-badge">
+            <span class="bolt-badge-topline" aria-hidden="true"></span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>IndoBERT 90,02% · Bi-LSTM 85,87%</span>
+          </span>
         </div>
 
-        <div class="ep-scroll">
-          <div class="sidebar-examples">
-            <span class="label-caps sidebar-examples-title">Contoh cepat per kategori</span>
-            <div id="example-chips" class="example-chips"></div>
-          </div>
-
-          <div id="ep-history-wrap" class="ep-history-wrap" hidden>
-            <span class="label-caps sidebar-examples-title">Riwayat sesi ini</span>
-            <div id="ep-history-list" class="ep-history-list"></div>
-          </div>
+        <div class="bolt-header">
+          <h2 class="bolt-title">
+            Komentar apa yang ingin Anda <span class="bolt-title-accent">klasifikasikan</span> hari ini?
+          </h2>
+          <p class="bolt-subtitle">
+            Tulis keluhan warga, pilih model, lalu tekan Proses untuk melihat bidang layanan dan kata kuncinya di bawah.
+          </p>
         </div>
 
-        <div class="ep-footer">
-          <form id="predict-form" class="composer is-expanded" novalidate>
-            <textarea
-              id="comment-input"
-              class="composer-textarea"
-              rows="3"
-              maxlength="1000"
-              placeholder="Tulis komentar tentang layanan pemerintah..."
-              aria-label="Tulis komentar tentang layanan pemerintah"
-            ></textarea>
+        <div class="bolt-composer-shell">
+          <div class="bolt-composer-rim" aria-hidden="true"></div>
+          <div class="bolt-composer-card">
+            <form id="predict-form" class="composer is-expanded" novalidate>
+              <textarea
+                id="comment-input"
+                class="composer-textarea bolt-textarea"
+                rows="3"
+                maxlength="1000"
+                placeholder="Tulis komentar tentang layanan pemerintah..."
+                aria-label="Tulis komentar tentang layanan pemerintah"
+              ></textarea>
 
-            <div class="composer-controls">
-              <div class="composer-left">
-                <!-- Model Chip -->
-                <div class="chip-wrap">
-                  <button
-                    type="button"
-                    id="model-chip-btn"
-                    class="chip-btn"
-                    aria-expanded="false"
-                    aria-haspopup="listbox"
-                    aria-controls="model-menu"
-                  >
-                    <span id="model-status-dot" class="status-dot" aria-hidden="true"></span>
-                    <span id="model-morph-wrap" class="morph-wrap">
-                      <span id="model-morph-label" class="morph-label">IndoBERT</span>
-                    </span>
-                    <span id="model-morph-measure" class="morph-measure" aria-hidden="true"></span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                  </button>
+              <div class="composer-controls bolt-controls">
+                <div class="composer-left">
+                  <!-- + Contoh Chip -->
+                  <div class="chip-wrap">
+                    <button
+                      type="button"
+                      id="example-popover-btn"
+                      class="chip-btn bolt-pill-btn"
+                      aria-expanded="false"
+                      aria-controls="example-popover"
+                      title="Pilih contoh komentar"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                      </svg>
+                      <span>Contoh</span>
+                    </button>
+                    <div id="example-popover" class="popover-up" hidden></div>
+                  </div>
 
-                  <div id="model-menu" class="popover-up" role="listbox" aria-label="Pilih model" hidden>
-                    <div class="model-menu-list" id="model-menu-list">
-                      <div class="menu-highlight" id="model-menu-highlight" aria-hidden="true"></div>
+                  <!-- Model Chip -->
+                  <div class="chip-wrap">
+                    <button
+                      type="button"
+                      id="model-chip-btn"
+                      class="chip-btn bolt-pill-btn"
+                      aria-expanded="false"
+                      aria-haspopup="listbox"
+                      aria-controls="model-menu"
+                    >
+                      <span id="model-status-dot" class="status-dot" aria-hidden="true"></span>
+                      <span id="model-morph-wrap" class="morph-wrap">
+                        <span id="model-morph-label" class="morph-label">IndoBERT</span>
+                      </span>
+                      <span id="model-morph-measure" class="morph-measure" aria-hidden="true"></span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                      </svg>
+                    </button>
+
+                    <div id="model-menu" class="popover-up" role="listbox" aria-label="Pilih model" hidden>
+                      <div class="model-menu-list" id="model-menu-list">
+                        <div class="menu-highlight" id="model-menu-highlight" aria-hidden="true"></div>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <!-- Explainability Chip -->
-                <button type="button" id="explain-chip-btn" class="chip-btn" title="Ubah mode penjelasan">
-                  <svg id="explain-bars-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-                    <line x1="3" y1="13" x2="3" y2="9"></line>
-                    <line x1="8" y1="13" x2="8" y2="6"></line>
-                    <line x1="13" y1="13" x2="13" y2="3"></line>
-                  </svg>
-                  <span id="explain-chip-label">Penjelasan: Lengkap</span>
-                </button>
-
-                <!-- + Contoh Chip -->
-                <div class="chip-wrap">
-                  <button
-                    type="button"
-                    id="example-popover-btn"
-                    class="chip-btn"
-                    aria-expanded="false"
-                    aria-controls="example-popover"
-                  >
-                    + Contoh
+                  <!-- Explainability Chip -->
+                  <button type="button" id="explain-chip-btn" class="chip-btn bolt-pill-btn" title="Ubah mode penjelasan">
+                    <svg id="explain-bars-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                      <line x1="3" y1="13" x2="3" y2="9"></line>
+                      <line x1="8" y1="13" x2="8" y2="6"></line>
+                      <line x1="13" y1="13" x2="13" y2="3"></line>
+                    </svg>
+                    <span id="explain-chip-label">Penjelasan: Lengkap</span>
                   </button>
-                  <div id="example-popover" class="popover-up" hidden></div>
+                </div>
+
+                <div class="composer-right">
+                  <span id="word-counter" class="word-counter">0 kata</span>
+                  <button type="submit" id="submit-btn" class="btn-predict bolt-submit-btn" disabled>
+                    <span id="submit-btn-text">Proses / Prediksi</span>
+                    <svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </button>
                 </div>
               </div>
+            </form>
 
-              <div class="composer-right">
-                <span id="word-counter" class="word-counter">0 kata</span>
-                <button type="submit" id="submit-btn" class="btn-predict" disabled>
-                  <span id="submit-btn-text">Proses / Prediksi</span>
-                  <svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                    <polyline points="12 5 19 12 12 19"></polyline>
+            <div class="composer-feedback">
+              <p id="short-hint" class="soft-hint" hidden>Teks pendek, hasil bisa kurang stabil.</p>
+              <div id="inline-error" class="inline-error" role="alert" hidden>
+                <div class="inline-error-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
                   </svg>
-                </button>
+                  <span id="inline-error-msg">Gagal memproses. Coba lagi.</span>
+                </div>
+                <button type="button" id="retry-btn" class="retry-link">Coba lagi</button>
               </div>
-            </div>
-          </form>
-
-          <div class="composer-feedback">
-            <p id="short-hint" class="soft-hint" hidden>Teks pendek, hasil bisa kurang stabil.</p>
-            <div id="inline-error" class="inline-error" role="alert" hidden>
-              <div class="inline-error-left">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <line x1="12" y1="8" x2="12" y2="12"></line>
-                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                </svg>
-                <span id="inline-error-msg">Gagal memproses. Coba lagi.</span>
-              </div>
-              <button type="button" id="retry-btn" class="retry-link">Coba lagi</button>
             </div>
           </div>
         </div>
-      </aside>
 
-      <!-- Result Area (shifts right when desktop panel is expanded, widens & centers when minimized) -->
-      <div id="results-stage" class="results-stage">
+        <div class="bolt-import-row">
+          <span class="bolt-import-label">atau coba kategori:</span>
+          <div id="example-chips" class="example-chips bolt-chips"></div>
+          <button type="button" id="clear-btn" class="ep-btn-ghost bolt-clear-btn">Bersihkan</button>
+        </div>
+
+        <div id="ep-history-wrap" class="bolt-history-wrap" hidden>
+          <span class="label-caps sidebar-examples-title">Riwayat sesi ini</span>
+          <div id="ep-history-list" class="bolt-history-list"></div>
+        </div>
+      </div>
+
+      <!-- Result Area (appears directly below the Bolt-style process screen) -->
+      <div id="results-stage" class="results-stage bolt-results-stage">
         <div class="container">
           <div id="console-root" class="console">
-            <div id="empty-state" class="empty-state">
-              <p class="empty-lead">Pilih kategori contoh atau klik tombol di bawah untuk mulai mengklasifikasikan komentar warga dengan Bi-LSTM dan IndoBERT.</p>
-              <p class="empty-sub">Hasil klasifikasi, confidence chart 5 bidang, kalimat ter-highlight, dan wordcloud pengaruh kata akan muncul di sini.</p>
-              <div class="empty-actions">
-                <button type="button" id="empty-write-btn" class="btn-predict">Tulis komentar</button>
-              </div>
-              <div id="empty-example-chips" class="empty-example-chips"></div>
-            </div>
-
+            <div id="empty-state" class="empty-state" hidden></div>
             <div id="turns-list" class="turns-list" aria-live="polite"></div>
           </div>
-        </div>
         </div>
       </div>
     </section>

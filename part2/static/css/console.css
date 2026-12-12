@@ -1,3 +1,326 @@
+/* ------------------------------------------------------------------
+   3b. Bolt-Style Dedicated Process Screen (#coba)
+------------------------------------------------------------------ */
+
+.bolt-process-section {
+  position: relative;
+  overflow: hidden;
+  padding: 72px 24px 88px;
+  min-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--paper);
+}
+
+.bolt-ray-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.bolt-ray-glow {
+  position: absolute;
+  left: 50%;
+  top: -120px;
+  transform: translateX(-50%);
+  width: 3200px;
+  height: 1200px;
+  background: radial-gradient(
+    circle at center 640px,
+    rgba(20, 136, 252, 0.34) 0%,
+    rgba(20, 136, 252, 0.16) 16%,
+    rgba(20, 136, 252, 0.06) 24%,
+    transparent 34%
+  );
+}
+
+:root[data-theme="light"] .bolt-ray-glow {
+  background: radial-gradient(
+    circle at center 640px,
+    rgba(20, 136, 252, 0.18) 0%,
+    rgba(20, 136, 252, 0.09) 18%,
+    transparent 34%
+  );
+}
+
+.bolt-ray-arcs {
+  position: absolute;
+  top: 210px;
+  left: 50%;
+  width: 2400px;
+  height: 2200px;
+  transform: translateX(-50%) rotate(180deg);
+  opacity: 0.72;
+}
+
+:root[data-theme="light"] .bolt-ray-arcs {
+  opacity: 0.28;
+}
+
+.bolt-arc {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  transform: rotate(180deg);
+  background: var(--paper);
+}
+
+.bolt-arc-1 {
+  border: 18px solid #1172e2;
+  box-shadow: 0 -15px 28px rgba(17, 114, 226, 0.5);
+  z-index: 1;
+}
+
+.bolt-arc-2 {
+  margin-top: -4px;
+  border: 20px solid #64acf6;
+  z-index: 2;
+}
+
+.bolt-arc-3 {
+  margin-top: -8px;
+  border: 20px solid #8fc1f2;
+  z-index: 3;
+}
+
+.bolt-arc-4 {
+  margin-top: -11px;
+  border: 20px solid #b7d7f6;
+  z-index: 4;
+}
+
+.bolt-arc-5 {
+  margin-top: -13px;
+  border: 14px solid rgba(255, 255, 255, 0.85);
+  z-index: 5;
+}
+
+.bolt-stage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 740px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.bolt-badge-wrap {
+  margin-bottom: 22px;
+}
+
+.bolt-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  min-height: 38px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.2),
+    inset 0 -1px rgba(0, 0, 0, 0.12),
+    0 8px 28px -8px rgba(0, 0, 0, 0.25),
+    0 0 0 1px var(--hairline);
+}
+
+.bolt-badge svg {
+  color: #3b82f6;
+}
+
+.bolt-badge-topline {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 2px;
+  width: 96px;
+  opacity: 0.7;
+  background: linear-gradient(90deg, transparent 0%, rgba(37, 119, 255, 0.85) 25%, rgba(126, 93, 225, 0.85) 50%, rgba(59, 130, 246, 0.85) 75%, transparent 100%);
+  filter: blur(0.5px);
+}
+
+.bolt-header {
+  margin-bottom: 24px;
+}
+
+.bolt-title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.4vw, 50px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.bolt-title-accent {
+  font-style: italic;
+  background: linear-gradient(to bottom, #4da5fc, #60a5fa, var(--ink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme="light"] .bolt-title-accent {
+  background: linear-gradient(to bottom, #1488fc, #2563eb, #1e3a8a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bolt-subtitle {
+  margin: 0 auto;
+  max-width: 600px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--grey);
+}
+
+.bolt-composer-shell {
+  position: relative;
+  width: 100%;
+  max-width: 700px;
+  margin-bottom: 22px;
+}
+
+.bolt-composer-rim {
+  position: absolute;
+  inset: -1px;
+  border-radius: 18px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.14), transparent);
+  pointer-events: none;
+}
+
+.bolt-composer-card {
+  position: relative;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  padding: 14px 16px 12px;
+  text-align: left;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 20px 44px -16px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="light"] .bolt-composer-card {
+  box-shadow: 0 18px 40px -16px rgba(15, 23, 42, 0.14);
+}
+
+.bolt-textarea {
+  min-height: 84px;
+  font-size: 15px;
+  padding: 6px 6px 10px;
+}
+
+.bolt-controls {
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+  gap: 10px;
+}
+
+.bolt-pill-btn {
+  border-radius: 9999px !important;
+  min-height: 36px;
+}
+
+.bolt-submit-btn {
+  border-radius: 9999px !important;
+  background: #1488fc !important;
+  color: #ffffff !important;
+  padding: 0 18px;
+  min-height: 38px;
+  box-shadow: 0 0 22px rgba(20, 136, 252, 0.38);
+}
+
+.bolt-submit-btn:hover:not(:disabled) {
+  background: #1a94ff !important;
+  transform: translateY(-1px);
+}
+
+.bolt-import-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.bolt-import-label {
+  font-size: 13px;
+  color: var(--grey);
+}
+
+.bolt-chips {
+  justify-content: center;
+}
+
+.bolt-clear-btn[hidden] {
+  display: none;
+}
+
+.bolt-history-wrap {
+  width: 100%;
+  max-width: 740px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bolt-history-wrap[hidden] {
+  display: none;
+}
+
+.bolt-history-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bolt-history-list .ep-history-item {
+  width: auto;
+  max-width: 240px;
+}
+
+.bolt-results-stage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+  .bolt-process-section {
+    padding: 56px 16px 64px;
+  }
+
+  .bolt-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .composer-right {
+    justify-content: space-between;
+  }
+}
+
 .console-section {
   padding: 16px 0 64px;
 }
