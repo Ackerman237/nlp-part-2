@@ -13,6 +13,7 @@ import {
 import { initIntro } from "./components/intro.js";
 import { createStampSlam } from "./components/stamp-slam.js";
 import { renderTurnsList } from "./components/turn.js";
+import { createExplainBlock } from "./components/wordcloud.js";
 import { store } from "./state.js";
 import { STRINGS } from "./strings.js";
 import { renderTeamSection } from "./team.js";
@@ -199,7 +200,16 @@ function renderConsole() {
 async function runExplainForTurn(turn) {
   if (!turn.predict || store.explainMode === "mati") {
     turn.status = "done";
-    renderConsole();
+    const turnEl = turnsList?.querySelector(`[data-turn="${turnId}"]`);
+    const skel = turnEl?.querySelector(".explain-block[data-has-loader]");
+    if (skel && turn.explain) {
+      if (typeof skel._destroyLoader === "function") skel._destroyLoader();
+      turn._explainAnimated = true;
+      skel.replaceWith(createExplainBlock(turn.explain, { animate: true }));
+      renderPanelHistory();
+    } else {
+      renderConsole();
+    }
     return;
   }
   const controller = new AbortController();
@@ -288,7 +298,16 @@ async function handleSubmit({ text, model, explainMode, retryCount = 0 }) {
       if (expErr.name !== "AbortError") turn.explainError = true;
     }
     turn.status = "done";
-    renderConsole();
+    const turnEl = turnsList?.querySelector(`[data-turn="${turnId}"]`);
+    const skel = turnEl?.querySelector(".explain-block[data-has-loader]");
+    if (skel && turn.explain) {
+      if (typeof skel._destroyLoader === "function") skel._destroyLoader();
+      turn._explainAnimated = true;
+      skel.replaceWith(createExplainBlock(turn.explain, { animate: true }));
+      renderPanelHistory();
+    } else {
+      renderConsole();
+    }
   } catch (err) {
     if (err.name === "AbortError") return;
     if (err instanceof ApiError && err.code === "MODEL_LOADING" && retryCount < 10) {
