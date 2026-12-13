@@ -2,7 +2,7 @@ import { ApiError, explainComment, fetchModels, predictComment } from "./api.js"
 import { prefersReducedMotion } from "./format.js";
 import { initHeroTyping } from "./components/hero-type.js";
 import { initModelChip } from "./components/model-chip.js";
-import { initPerformanceSection, renderHowItWorks } from "./components/performance.js";
+import { initPerformanceSection, renderHowItWorks, renderModelErrors } from "./components/performance.js";
 import { initPromptInput } from "./components/prompt-input.js";
 import {
   initConsoleOffscreenPause,
@@ -11,12 +11,12 @@ import {
   initScrollProgress,
 } from "./components/reveal.js";
 import { initIntro } from "./components/intro.js";
-import { createStampSlam } from "./components/stamp-slam.js";
+import { initDatasetSection } from "./components/dataset.js";
+import { initScrollDepth } from "./components/scroll-depth.js";
 import { renderTurnsList } from "./components/turn.js";
 import { createExplainBlock } from "./components/wordcloud.js";
 import { store } from "./state.js";
 import { STRINGS } from "./strings.js";
-import { renderTeamSection } from "./team.js";
 
 const emptyState = document.getElementById("empty-state");
 const exampleChipsWrap = document.getElementById("example-chips");
@@ -84,26 +84,27 @@ function openPanelAndFocus() {
 }
 
 function initTheme() {
-  const paramTheme = new URLSearchParams(window.location.search).get("theme");
-  let theme = paramTheme === "dark" || paramTheme === "light" ? paramTheme : null;
   try {
-    if (!theme) theme = localStorage.getItem(THEME_STORAGE_KEY);
+    localStorage.removeItem(THEME_STORAGE_KEY);
+    sessionStorage.removeItem(THEME_STORAGE_KEY);
   } catch {
     // Ignore
   }
+  const params = new URLSearchParams(window.location.search);
+  const paramTheme = params.get("theme");
+  let theme = paramTheme === "dark" || paramTheme === "light" ? paramTheme : null;
   if (!theme) {
-    theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const jamRaw = params.get("jam");
+    const h =
+      jamRaw !== null && jamRaw !== "" && !Number.isNaN(Number(jamRaw))
+        ? ((Number(jamRaw) % 24) + 24) % 24
+        : new Date().getHours() + new Date().getMinutes() / 60;
+    theme = h >= 6 && h < 18 ? "light" : "dark";
   }
   document.documentElement.dataset.theme = theme;
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
-      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = next;
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, next);
-      } catch {
-        // Ignore
-      }
+      window.dispatchEvent(new CustomEvent("sky:toggle-theme"));
     });
   }
 }
@@ -367,43 +368,106 @@ function initTopbarNavigation() {
   }
 
   const navLinks = document.querySelectorAll(".topbar-nav a");
-  const sections = ["coba", "cara-kerja", "performa", "tim"]
+  const sections = ["muat", "cara-kerja", "coba", "performa", "keliru", "dataset"]
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
-  if ("IntersectionObserver" in window && sections.length) {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const id = entry.target.id;
-            navLinks.forEach((a) => {
-              a.classList.toggle("is-active", a.getAttribute("href") === `#${id}`);
-            });
-          }
-        });
-      },
-      { rootMargin: "-40% 0px -50% 0px" }
-    );
-    sections.forEach((sec) => obs.observe(sec));
-  }
+  const syncActiveNav = (y) => {
+    if (!sections.length || !navLinks.length) return;
+    let activeId = sections[0].id;
+    if (y > 80) {
+      for (let i = 0; i < sections.length; i++) {
+        if (sections[i].getBoundingClientRect().top <= 180) {
+          activeId = sections[i].id;
+        }
+      }
+    }
+    const targetHref = activeId === "muat" ? "#top" : `#${activeId}`;
+    navLinks.forEach((a) => {
+      a.classList.toggle("is-active", a.getAttribute("href") === targetHref);
+    });
+  };
 
-  if (scrollProgress) {
-    const updateProgress = () => {
+  const topbar = document.querySelector(".topbar");
+  const introSection = document.getElementById("muat");
+  const reduceMotion = prefersReducedMotion();
+
+  let targetY = window.scrollY;
+  let currentY = targetY;
+  let rafId = 0;
+
+  const applyScrollEffects = (y) => {
+    syncActiveNav(y);
+    if (topbar) {
+      const navRatio = Math.min(Math.max(y / 180, 0), 1);
+      topbar.style.setProperty("--nav-bg-alpha", (navRatio * 0.92).toFixed(3));
+      topbar.style.setProperty("--nav-blur", `${(navRatio * 12).toFixed(1)}px`);
+      topbar.style.setProperty("--nav-border-alpha", navRatio.toFixed(3));
+      topbar.classList.toggle("is-solid", navRatio > 0.05);
+    }
+    if (scrollProgress) {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
       scrollProgress.style.transform = `scaleX(${ratio.toFixed(4)})`;
-    };
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    updateProgress();
-  }
+    }
+    if (!reduceMotion && introSection) {
+      const introH = introSection.offsetHeight || window.innerHeight;
+      const p = Math.min(Math.max(y / (introH * 0.85), 0), 1);
+      const introStage = introSection.querySelector(".intro-stage");
+      const introCrowd = introSection.querySelector(".intro-crowd");
+      const introOrb = introSection.querySelector(".intro-glow-orb");
+      const introHint = introSection.querySelector(".intro-footer-hint");
+
+      if (introStage) {
+        const stageOpacity = Math.max(0, 1 - p * 1.25);
+        introStage.style.opacity = stageOpacity.toFixed(3);
+        introStage.style.transform = `translate3d(0, ${(-p * 36).toFixed(1)}px, 0) scale(${(1 - p * 0.12).toFixed(4)})`;
+      }
+      if (introCrowd) {
+        const crowdOpacity = Math.max(0, 1 - p * 1.1);
+        introCrowd.style.opacity = crowdOpacity.toFixed(3);
+        introCrowd.style.transform = `translate3d(0, ${(p * 24).toFixed(1)}px, 0) scale(${(1 - p * 0.16).toFixed(4)})`;
+      }
+      if (introOrb) {
+        introOrb.style.opacity = String((Math.max(0, 1 - p) * 0.16).toFixed(3));
+      }
+      if (introHint) {
+        introHint.style.opacity = String(Math.max(0, 1 - p * 2.4).toFixed(3));
+      }
+    }
+  };
+
+  const tickScroll = () => {
+    currentY += (targetY - currentY) * 0.16;
+    if (Math.abs(targetY - currentY) < 0.35) {
+      currentY = targetY;
+      applyScrollEffects(currentY);
+      rafId = 0;
+      return;
+    }
+    applyScrollEffects(currentY);
+    rafId = window.requestAnimationFrame(tickScroll);
+  };
+
+  const onScroll = () => {
+    targetY = window.scrollY;
+    if (reduceMotion) {
+      applyScrollEffects(targetY);
+      return;
+    }
+    if (!rafId) {
+      rafId = window.requestAnimationFrame(tickScroll);
+    }
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  applyScrollEffects(window.scrollY);
 }
 
 async function init() {
   initTheme();
   initScrollProgress();
   initMarquee();
-  renderTeamSection(document.getElementById("team-grid-root"));
   modelChip = initModelChip();
   promptInput = initPromptInput({
     modelChip,
@@ -448,18 +512,6 @@ async function init() {
 
   function mountHeroVisuals() {
     initHeroTyping();
-    const heroStampSlot = document.getElementById("hero-stamp-slot");
-    if (heroStampSlot && heroStampSlot.childElementCount === 0) {
-      heroStampSlot.appendChild(
-        createStampSlam({
-          title: "TERKLASIFIKASI",
-          sub: "KELOMPOK 6",
-          tone: "default",
-          animate: true,
-        })
-      );
-      document.querySelector(".hero-top")?.classList.add("anim-stamp-shake");
-    }
   }
 
   const introCtrl = initIntro({
@@ -473,13 +525,23 @@ async function init() {
   });
 
   try {
-    const [modelsRes, examplesRes, metricsRes] = await Promise.all([
+    const [modelsRes, examplesRes, metricsRes, errorsRes] = await Promise.all([
       fetchModels(),
       fetch("/static/data/examples.json").then((r) => r.json()),
       fetch("/static/data/metrics.json").then((r) => r.json()),
+      fetch("/static/data/errors.json").then((r) => r.json()).catch(() => null),
     ]);
 
     introCtrl?.updateExamples(examplesRes);
+    initDatasetSection(examplesRes, (text) => {
+      if (!text) return;
+      promptInput.fillExample(text);
+      document.getElementById("coba")?.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "start",
+      });
+      handleSubmit({ text, model: store.model, explainMode: store.explainMode });
+    });
 
     store.device = modelsRes.device || "cpu";
     store.threshold = modelsRes.threshold ?? 0.60;
@@ -507,7 +569,9 @@ async function init() {
     store.examples = examplesRes;
     store.metrics = metricsRes;
 
-    exampleChipsWrap.replaceChildren();
+    if (exampleChipsWrap) {
+      exampleChipsWrap.replaceChildren();
+    }
     if (emptyExampleChipsWrap) emptyExampleChipsWrap.replaceChildren();
     const labelKeys = Object.keys(examplesRes.per_label || {});
     labelKeys.forEach((label, idx) => {
@@ -525,7 +589,7 @@ async function init() {
         });
         return chip;
       };
-      exampleChipsWrap.appendChild(makeChip());
+      if (exampleChipsWrap) exampleChipsWrap.appendChild(makeChip());
       if (emptyExampleChipsWrap) emptyExampleChipsWrap.appendChild(makeChip());
     });
 
@@ -542,16 +606,26 @@ async function init() {
         });
         return chip;
       };
-      exampleChipsWrap.appendChild(makeRaguChip());
+      if (exampleChipsWrap) exampleChipsWrap.appendChild(makeRaguChip());
       if (emptyExampleChipsWrap) emptyExampleChipsWrap.appendChild(makeRaguChip());
     }
 
     renderHowItWorks(examplesRes);
     initPerformanceSection(metricsRes);
+    if (errorsRes) {
+      renderModelErrors(errorsRes, (sampleText) => {
+        promptInput.fillExample(sampleText);
+        document.getElementById("coba")?.scrollIntoView({
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+          block: "start",
+        });
+      });
+    }
   } catch {
     // Keep UI usable even if static/data fetch fails
   }
 
+  initScrollDepth();
   initRevealObserver();
   renderConsole();
 }

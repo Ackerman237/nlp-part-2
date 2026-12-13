@@ -1,0 +1,47 @@
+{
+  "model": "IndoBERT",
+  "split": "test",
+  "examples": [
+    {
+      "id": 3158,
+      "kind": "Pasangan tersering tertukar (IndoBERT)",
+      "text": "mau login, tpi kode otp nya gak pernah di kirim²,,, gimana mau login, payah",
+      "true_label": "Pelayanan Administrasi",
+      "pred_label": "Kesehatan",
+      "prob": 0.7306,
+      "guess": "Dugaan: keluhan login dan kode OTP bersifat umum di berbagai aplikasi layanan, tanpa kata kunci bidang yang spesifik."
+    },
+    {
+      "id": 815,
+      "kind": "Salah dengan skor tinggi",
+      "text": "pasti yang download, dipaksa guru",
+      "true_label": "Infrastruktur",
+      "pred_label": "Pendidikan",
+      "prob": 0.9967,
+      "guess": "Dugaan: kata \"guru\" sangat kuat terasosiasi dengan Pendidikan di data latih, sementara asal aplikasi (Infrastruktur) tidak terbaca."
+    },
+    {
+      "id": 1527,
+      "kind": "Skor di bawah 60%",
+      "text": "Kenapa saya tidak bisa memperbaharui aplikasi?",
+      "true_label": "Kesehatan",
+      "pred_label": "Pendidikan",
+      "prob": 0.3230,
+      "guess": "Dugaan: pertanyaan umum tentang pembaruan aplikasi tidak menyebut layanan tertentu sehingga probabilitas terpecah."
+    }
+  ],
+  "limitations": [
+    {
+      "title": "Hanya lima bidang",
+      "desc": "Komentar tanpa kata kunci layanan ditolak; topik lain yang memuat kata umum tetap dipaksa masuk."
+    },
+    {
+      "title": "Satu label per komentar",
+      "desc": "Dua keluhan sekaligus tetap dirangkum menjadi satu bidang saja."
+    },
+    {
+      "title": "Skor bukan kepastian",
+      "desc": "Skor tinggi tetap bisa salah jika kata kunci pemicunya menyesatkan."
+    }
+  ]
+}

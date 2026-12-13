@@ -65,13 +65,25 @@ body {
   text-transform: uppercase;
 }
 
-/* Sticky Top Bar */
+/* Fixed Top Bar (transparent at top, background fades in gradually on scroll) */
 .topbar {
-  position: sticky;
+  --nav-bg-alpha: 0;
+  --nav-blur: 0px;
+  --nav-border-alpha: 0;
+  position: fixed;
   top: 0;
-  z-index: 30;
-  background: var(--paper);
-  border-bottom: 1px solid var(--hairline);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: rgba(16, 18, 22, var(--nav-bg-alpha));
+  backdrop-filter: blur(var(--nav-blur));
+  -webkit-backdrop-filter: blur(var(--nav-blur));
+  border-bottom: 1px solid rgba(42, 47, 55, var(--nav-border-alpha));
+}
+
+:root[data-theme="light"] .topbar {
+  background: rgba(246, 244, 239, var(--nav-bg-alpha));
+  border-bottom-color: rgba(218, 215, 207, var(--nav-border-alpha));
 }
 
 .topbar-inner {

@@ -71,6 +71,12 @@ export function initPromptInput({ modelChip, onSubmit, onEscape }) {
       updateCounterAndButton();
     }
     textarea.focus();
+    const card = form.closest(".bolt-composer-card");
+    if (card && !prefersReducedMotion()) {
+      card.classList.remove("is-filled-pulse");
+      void card.offsetWidth;
+      card.classList.add("is-filled-pulse");
+    }
   }
 
   function openExamplePopover() {
@@ -89,6 +95,17 @@ export function initPromptInput({ modelChip, onSubmit, onEscape }) {
       });
       examplePopover.appendChild(b);
     }
+    if (store.examples.low_confidence_example) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "popover-example-btn";
+      b.textContent = "Contoh ragu";
+      b.addEventListener("click", () => {
+        closeExamplePopover();
+        fillExample(store.examples.low_confidence_example);
+      });
+      examplePopover.appendChild(b);
+    }
     examplePopover.hidden = false;
     exampleBtn.setAttribute("aria-expanded", "true");
   }
@@ -104,6 +121,12 @@ export function initPromptInput({ modelChip, onSubmit, onEscape }) {
     if (e.target === form) {
       expand();
       textarea.focus();
+    const card = form.closest(".bolt-composer-card");
+    if (card && !prefersReducedMotion()) {
+      card.classList.remove("is-filled-pulse");
+      void card.offsetWidth;
+      card.classList.add("is-filled-pulse");
+    }
     }
   });
 

@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/static/(.*)", "destination": "/part2/static/$1" },
+    { "source": "/team-photo/(.*)", "destination": "/pictures/$1" },
+    { "source": "/", "destination": "/part2/templates/index.html" }
+  ]
+}

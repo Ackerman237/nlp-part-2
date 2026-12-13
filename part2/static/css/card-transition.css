@@ -1,0 +1,62 @@
+/*
+ * card-transition.css
+ * Pelengkap card-transition.js (Web Animations API).
+ * Animasi dijalankan dari JS; file ini hanya mengunci elemen terbang
+ * agar tidak mewarisi transition/hover milik kartu.
+ */
+
+.card-flyer-stage {
+  position: fixed;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  transform-origin: center center;
+  pointer-events: none;
+  z-index: 90;
+  will-change: transform, clip-path;
+}
+
+.card-flyer-thumb {
+  pointer-events: none;
+  transition: none !important;
+  will-change: opacity;
+}
+
+.card-flyer-thumb,
+.card-flyer-thumb * {
+  pointer-events: none !important;
+}
+
+.card-flyer-panel {
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.card-flyer-panel * {
+  pointer-events: none !important;
+}
+
+/* Matikan keyframe lama supaya modal tidak "pop" saat FLIP dipakai. */
+.folder-modal-backdrop.is-flip {
+  animation: none !important;
+}
+
+.folder-modal-backdrop.is-flip .folder-modal {
+  animation: none !important;
+}
+
+/* Dialog asli disembunyikan selama kartu terbang, lalu ditukar 1 frame. */
+.folder-modal-backdrop.is-flying .folder-modal {
+  visibility: hidden;
+}
+
+/* Fase kedua: panel kanan sudah tampil, panel kiri masih dibawa flyer. */
+.folder-modal-backdrop.is-portrait-hidden .folder-modal-portrait {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-flyer-stage {
+    will-change: auto;
+  }
+}

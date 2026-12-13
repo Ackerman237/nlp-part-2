@@ -50,24 +50,30 @@ export function initHeroTyping() {
     window.clearTimeout(hideTimer);
   }
 
+  function measureEntry(entry) {
+    const h = entry.el.offsetHeight || 56;
+    return {
+      h: h * 0.76,
+      x: entry.el.offsetLeft + entry.el.offsetWidth + Math.max(4, h * 0.06),
+      y: entry.el.offsetTop + h * 0.14,
+    };
+  }
+
   function measurePositions() {
-    const lineRects = new Map();
-    lines.forEach((l) => lineRects.set(l, l.getBoundingClientRect()));
-    return timeline.map((entry) => {
-      const charRect = entry.el.getBoundingClientRect();
-      const lineRect = lineRects.get(entry.line);
-      return {
-        h: charRect.height * 0.76,
-        x: charRect.right - lineRect.left + charRect.width * 0.08,
-        y: charRect.top - lineRect.top + charRect.height * 0.14,
-      };
-    });
+    return timeline.map(measureEntry);
   }
 
   function placeCaret(pos) {
     if (!pos) return;
     caret.style.height = `${pos.h}px`;
     caret.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+  }
+
+  function syncFinalCaret() {
+    if (!done || !timeline.length) return;
+    const last = timeline[timeline.length - 1];
+    if (last.line !== caret.parentNode) last.line.appendChild(caret);
+    placeCaret(measureEntry(last));
   }
 
   function finish(instant = false) {
@@ -124,28 +130,17 @@ export function initHeroTyping() {
 
   const begin = () => window.setTimeout(start, 0);
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(begin).catch(begin);
+    document.fonts.ready
+      .then(() => {
+        begin();
+        syncFinalCaret();
+      })
+      .catch(begin);
     timers.push(window.setTimeout(start, 800));
   } else {
     begin();
   }
-
-  if ("IntersectionObserver" in window) {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) {
-            hasLeftViewport = true;
-          } else if (hasLeftViewport) {
-            hasLeftViewport = false;
-            start();
-          }
-        });
-      },
-      { threshold: 0.35 }
-    );
-    obs.observe(hero);
-  }
+  window.addEventListener("resize", syncFinalCaret, { passive: true });
 
   return {
     skip: () => finish(true),

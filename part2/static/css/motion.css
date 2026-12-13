@@ -445,27 +445,27 @@
 
 .stamp-slam.is-animating .stamp-slam-cap {
   opacity: 0;
-  animation: stampCetak 260ms 480ms forwards;
+  animation: stampCetak 260ms 1380ms forwards;
 }
 
 .stamp-slam.is-animating .stamp-slam-shadow {
-  animation: stampBayang 1.15s 80ms both;
+  animation: stampBayang 1.15s 980ms both;
 }
 
 .stamp-slam.is-animating .stamp-slam-tool {
-  animation: stampHantam 1.15s 80ms both;
+  animation: stampHantam 1.15s 980ms both;
 }
 
 .stamp-slam.is-animating .stamp-slam-ring {
-  animation: stampCincin 480ms 480ms ease-out;
+  animation: stampCincin 480ms 1380ms ease-out;
 }
 
 .stamp-slam.is-animating .stamp-slam-sparks {
-  animation: stampPercik 420ms 480ms cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+  animation: stampPercik 420ms 1380ms cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
 }
 
 .anim-stamp-shake {
-  animation: stampGetar 360ms 480ms;
+  animation: stampGetar 360ms 1380ms;
 }
 
 @keyframes stampHantam {

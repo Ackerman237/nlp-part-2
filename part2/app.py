@@ -1,5 +1,5 @@
 import os
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, send_from_directory
 
 from config import EXPLAIN_LIMITS, LABELS, MAX_BODY_BYTES, MAX_CHARS, THRESHOLD
 from inference import ModelNotReadyError, ModelRegistry, OutOfDomainError
@@ -12,6 +12,14 @@ def create_app(fake_mode=None):
     app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
     registry = ModelRegistry(fake_mode=fake_mode)
 
+    @app.after_request
+    def add_cors_headers(response):
+        origin = os.environ.get("CORS_ORIGIN", "*")
+        response.headers.setdefault("Access-Control-Allow-Origin", origin)
+        response.headers.setdefault("Access-Control-Allow-Headers", "Content-Type")
+        response.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        return response
+
     def error_response(status, code, message, extra=None):
         payload = {"error": {"code": code, "message": message}}
         if extra:
@@ -21,6 +29,31 @@ def create_app(fake_mode=None):
     @app.get("/")
     def index():
         return render_template("index.html")
+
+    def _pictures_dir():
+        return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "pictures"))
+
+    @app.get("/api/team-photos")
+    def team_photos():
+        pic_dir = _pictures_dir()
+        exts = (".jpg", ".jpeg", ".png", ".webp")
+        if not os.path.isdir(pic_dir):
+            return jsonify({"photos": []})
+        files = sorted(
+            f for f in os.listdir(pic_dir)
+            if f.lower().endswith(exts) and os.path.isfile(os.path.join(pic_dir, f))
+        )
+        return jsonify({"photos": [f"/team-photo/{f}" for f in files]})
+
+    @app.get("/team-photo/<filename>")
+    def team_photo(filename):
+        safe_name = os.path.basename(filename)
+        if safe_name != filename or not safe_name.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+            return ("Not found", 404)
+        pic_dir = _pictures_dir()
+        if not os.path.isfile(os.path.join(pic_dir, safe_name)):
+            return ("Not found", 404)
+        return send_from_directory(pic_dir, safe_name)
 
     @app.get("/api/health")
     def health():
@@ -112,6 +145,11 @@ def create_app(fake_mode=None):
 
 
 app = create_app()
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "5000"))
+    host = os.environ.get("HOST", "127.0.0.1")
+    app.run(host=host, port=port)
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5000"))

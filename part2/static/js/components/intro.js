@@ -1,9 +1,7 @@
-import { fetchModels, predictComment } from "../api.js";
-import { formatPercent, prefersReducedMotion } from "../format.js";
-import { renderTeamSection } from "../team.js";
-import { createStampSlam, resolveStampTone } from "./stamp-slam.js";
-
-const INTRO_SESSION_KEY = "nlp_part2_intro_seen";
+import { prefersReducedMotion } from "../format.js";
+import { createPhotoShuffler, loadTeamPhotoPool, TEAM_DATA } from "../team.js";
+import { mountIntroSky } from "./sky.js";
+import { releaseCardOpacity, runCardFlip, runCardFlipBack } from "./card-transition.js";
 
 const CITIZEN_SVGS = [
   "M30 10a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm-8 18h16l5 22h-6l-2 28h-6l-2-18-2 18h-6l-2-28h-6l5-22Z",
@@ -99,118 +97,105 @@ function mountIntroCrowd(crowd) {
   };
 }
 
-const STOPWORDS_SIMPLE = new Set([
-  "saya", "aku", "kami", "kita", "sudah", "telah", "ketika", "saat", "yang",
-  "dan", "di", "ke", "dari", "untuk", "itu", "ini", "hal", "menjadi", "secara",
-  "mohon", "terima", "kasih", "ada", "bisa", "pada", "dengan", "agar", "jadi",
-  "buat", "kalo", "pas", "nanti", "lebih", "apalagi",
-]);
-
-function previewBiLSTMTokens(text) {
-  const cleaned = text
-    .toLowerCase()
-    .replace(/[^a-z\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  const words = cleaned ? cleaned.split(" ") : [];
-  const stemRules = {
-    aplikasinya: "aplikasi",
-    menggunakan: "guna",
-    diperbaiki: "baik",
-    berubah: "ubah",
-    terjadi: "jadi",
-    terkadang: "kadang",
-    laporan: "lapor",
-    bepergian: "pergi",
-  };
-  return words
-    .filter((w) => w.length > 1 && !STOPWORDS_SIMPLE.has(w))
-    .map((w) => stemRules[w] || w)
-    .slice(0, 14);
-}
-
-function typeIntoElement(el, fullText, activeTimers) {
-  if (prefersReducedMotion()) {
-    el.textContent = fullText;
-    return;
-  }
-  el.textContent = "";
-  const textNode = document.createTextNode("");
-  const caret = document.createElement("span");
-  caret.className = "intro-caret";
-  caret.setAttribute("aria-hidden", "true");
-  el.append(textNode, caret);
-
-  let i = 0;
-  const chars = Array.from(fullText);
-  const stepMs = chars.length > 70 ? 14 : 20;
-
-  function tick() {
-    if (i < chars.length) {
-      i += 1;
-      textNode.textContent = chars.slice(0, i).join("");
-      activeTimers.push(window.setTimeout(tick, stepMs));
-    }
-  }
-  activeTimers.push(window.setTimeout(tick, 60));
-}
-
-export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}) {
+export function initIntro({ examples, onClose, onShortcut } = {}) {
   const root = document.getElementById("muat");
   if (!root) return null;
 
   const params = new URLSearchParams(window.location.search);
-  const forceShow = params.get("intro") === "1";
-  const forceHide = params.get("intro") === "0";
-
-  let alreadySeen = false;
-  try {
-    alreadySeen = sessionStorage.getItem(INTRO_SESSION_KEY) === "1";
-  } catch {
-    // Ignore storage errors
-  }
-
-  if (forceHide || (alreadySeen && !forceShow)) {
+  if (params.get("intro") === "0") {
     root.hidden = true;
     if (onClose) onClose();
     return null;
   }
 
   let currentExamples = examples;
-  let sampleText =
-    currentExamples?.per_label?.Infrastruktur?.[0] ||
-    "Aplikasinya keren banget, bisa bantu aku buat bikin laporan jalan rusak nasional ataupun provinsi.";
-
-  let step = 0;
-  const totalSteps = 5;
-  let modelReady = false;
-  let modelsError = null;
-  let predictResult = null;
-  let predictError = null;
-  let predictStarted = false;
-  const typingTimers = [];
+  let view = "home";
   let composerInterval = 0;
+  let activeFanCards = [];
+  let activeModalRef = { getEl: () => null, getIdx: () => null };
 
-  function clearTypingTimers() {
-    while (typingTimers.length) window.clearTimeout(typingTimers.pop());
+  function clearComposerTimer() {
     if (composerInterval) {
       window.clearInterval(composerInterval);
       composerInterval = 0;
     }
   }
 
-  root.replaceChildren();
-  root.className = "intro-overlay";
-  root.setAttribute("role", "dialog");
-  root.setAttribute("aria-modal", "true");
-  root.setAttribute("aria-label", "Pengantar Demo Klasifikasi Komentar");
-  root.hidden = false;
-  document.body.classList.add("intro-active");
-  document.querySelectorAll("header, main, footer, #ep-panel, #ep-fab").forEach((el) => {
-    el.inert = true;
+  function applyPhotoToNode(container, imgClass, emptyClass, altText, nextSrc) {
+    if (!container) return;
+    const existingImg = container.querySelector(`.${imgClass}`);
+    if (existingImg) {
+      existingImg.src = nextSrc;
+      return;
+    }
+    const empty = container.querySelector(`.${emptyClass}`);
+    const img = document.createElement("img");
+    img.src = nextSrc;
+    img.alt = altText;
+    img.className = imgClass;
+    img.draggable = false;
+    if (empty) {
+      empty.replaceWith(img);
+    } else {
+      container.prepend(img);
+    }
+  }
+
+  loadTeamPhotoPool().then((pool) => {
+    const shuffler = createPhotoShuffler(pool);
+    let lastRotateAt = Date.now();
+
+    function rotateStep() {
+      const used = [];
+      [1, 2].forEach((idx) => {
+        const member = TEAM_DATA.members[idx];
+        if (!member || member.lockedPhoto) return;
+        const nextSrc = shuffler.draw(used[0] || member.photo);
+        if (!nextSrc) return;
+        used.push(nextSrc);
+        member.photo = nextSrc;
+
+        const preload = new Image();
+        preload.src = nextSrc;
+
+        if (view === "info") {
+          applyPhotoToNode(activeFanCards[idx], "folder-fan-img", "folder-fan-empty", member.name, nextSrc);
+          const mEl = activeModalRef.getEl();
+          if (mEl && activeModalRef.getIdx() === idx) {
+            applyPhotoToNode(
+              mEl.querySelector(".folder-modal-portrait"),
+              "folder-modal-img",
+              "folder-modal-empty",
+              `Foto ${member.name}`,
+              nextSrc
+            );
+          }
+        }
+      });
+    }
+
+    function syncPhotoRotation() {
+      const now = Date.now();
+      const elapsed = now - lastRotateAt;
+      if (elapsed < 30000) return;
+      const steps = Math.floor(elapsed / 30000);
+      lastRotateAt += steps * 30000;
+      const runSteps = Math.min(steps, pool.length || 1);
+      for (let s = 0; s < runSteps; s++) {
+        rotateStep();
+      }
+    }
+
+    window.setInterval(syncPhotoRotation, 5000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) syncPhotoRotation();
+    });
   });
 
-  // Background glow orb + walking citizens crowd
+  root.replaceChildren();
+  root.className = "intro-overlay";
+  root.hidden = false;
+
   const glowOrb = document.createElement("div");
   glowOrb.className = "intro-glow-orb";
   glowOrb.setAttribute("aria-hidden", "true");
@@ -218,167 +203,46 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
   const crowdLayer = document.createElement("div");
   crowdLayer.className = "intro-crowd";
   crowdLayer.setAttribute("aria-hidden", "true");
-  const destroyCrowd = mountIntroCrowd(crowdLayer);
+  mountIntroCrowd(crowdLayer);
 
-  // Top progress line
-  const progressTrack = document.createElement("div");
-  progressTrack.className = "intro-progress-track";
-  const progressFill = document.createElement("div");
-  progressFill.className = "intro-progress-fill";
-  progressTrack.appendChild(progressFill);
-
-  // Top bar
-  const topbar = document.createElement("div");
-  topbar.className = "intro-topbar";
-  const stepsNav = document.createElement("div");
-  stepsNav.className = "intro-steps-nav";
-  const indicator = document.createElement("span");
-  indicator.className = "intro-indicator";
-  const dotsWrap = document.createElement("div");
-  dotsWrap.className = "intro-step-dots";
-  const dotEls = [];
-  for (let i = 0; i < totalSteps; i++) {
-    const d = document.createElement("span");
-    d.className = "intro-step-dot";
-    dotsWrap.appendChild(d);
-    dotEls.push(d);
-  }
-  stepsNav.append(indicator, dotsWrap);
-
-  const skipBtn = document.createElement("button");
-  skipBtn.type = "button";
-  skipBtn.className = "intro-skip";
-  skipBtn.textContent = "Lewati";
-
-  const SUN_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>`;
-  const MOON_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
-
-  const themeBtn = document.createElement("button");
-  themeBtn.type = "button";
-  themeBtn.className = "intro-theme-btn";
-  const syncIntroThemeBtn = () => {
-    const isLight = document.documentElement.dataset.theme === "light";
-    themeBtn.innerHTML = isLight ? MOON_SVG : SUN_SVG;
-    const label = isLight ? "Ganti ke mode gelap" : "Ganti ke mode terang";
-    themeBtn.setAttribute("aria-label", label);
-    themeBtn.title = label;
-    themeBtn.setAttribute("aria-pressed", String(isLight));
-  };
-  syncIntroThemeBtn();
-  themeBtn.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem("nlp_part2_theme", next);
-    } catch {
-      // Ignore storage errors
-    }
-    const navToggle = document.getElementById("theme-toggle");
-    if (navToggle) navToggle.setAttribute("aria-pressed", String(next === "dark"));
-    syncIntroThemeBtn();
-  });
-
-  const topActions = document.createElement("div");
-  topActions.className = "intro-top-actions";
-  topActions.append(themeBtn, skipBtn);
-  topbar.append(stepsNav, topActions);
-
-  // Stage
   const stage = document.createElement("div");
   stage.className = "intro-stage";
 
-  // Bottom bar
   const bottom = document.createElement("div");
   bottom.className = "intro-bottom";
   const hint = document.createElement("span");
   hint.className = "intro-hint";
-  hint.textContent = "Klik, Spasi, atau → untuk lanjut · ← untuk kembali · Esc untuk lewati";
+  hint.textContent = "Gulir halaman ke bawah untuk melihat demo";
+  bottom.append(hint);
 
-  const btns = document.createElement("div");
-  btns.className = "intro-nav-btns";
-  const prevBtn = document.createElement("button");
-  prevBtn.type = "button";
-  prevBtn.className = "intro-skip";
-  prevBtn.textContent = "← Kembali";
-  const nextBtn = document.createElement("button");
-  nextBtn.type = "button";
-  nextBtn.className = "intro-btn-primary";
-  btns.append(prevBtn, nextBtn);
-  bottom.append(hint, btns);
+  root.append(glowOrb, crowdLayer, stage, bottom);
+  mountIntroSky(root);
 
-  root.append(glowOrb, crowdLayer, progressTrack, topbar, stage, bottom);
-
-  function closeIntro({ skipHeroFocus = false, afterClose } = {}) {
-    clearTypingTimers();
-    destroyCrowd();
-    try {
-      sessionStorage.setItem(INTRO_SESSION_KEY, "1");
-    } catch {
-      // Ignore
+  function closeIntro({ scrollToId = "hero", afterClose } = {}) {
+    const target = scrollToId ? document.getElementById(scrollToId) : null;
+    if (target) {
+      target.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "start",
+      });
     }
-    root.classList.add("is-closing");
-    document.body.classList.remove("intro-active");
-    document.querySelectorAll("header, main, footer").forEach((el) => {
-      el.inert = false;
-    });
-    document.removeEventListener("keydown", onKeyDown);
-    setTimeout(() => {
-      root.hidden = true;
-      if (onClose) onClose();
-      if (afterClose) {
-        afterClose();
-      } else if (!skipHeroFocus) {
-        const heroTitle = document.getElementById("hero-title");
-        if (heroTitle) {
-          heroTitle.setAttribute("tabindex", "-1");
-          heroTitle.focus();
-        }
-      }
-    }, 250);
+    if (afterClose) {
+      window.setTimeout(afterClose, prefersReducedMotion() ? 0 : 280);
+    }
   }
 
-  async function ensureDecisionLoaded() {
-    if (predictStarted) return;
-    predictStarted = true;
-    try {
-      const mRes = await fetchModels();
-      if (onModelsUpdate) onModelsUpdate(mRes);
-      const bert = (mRes.models || []).find((m) => m.id === "indobert");
-      modelReady = Boolean(bert && bert.ready);
-      if (!modelReady) {
-        modelsError = "Model IndoBERT belum siap. Anda tetap dapat melanjutkan.";
-        if (step === 2) renderStep();
-        return;
-      }
-      predictResult = await predictComment(sampleText, "indobert");
-    } catch (err) {
-      predictError = err?.message || "Gagal memprediksi. Anda tetap dapat melanjutkan.";
-    }
-    if (step === 2) renderStep();
-  }
-
-  function renderStep() {
-    clearTypingTimers();
-    indicator.textContent = `${step + 1} dari ${totalSteps}`;
-    progressFill.style.transform = `scaleX(${(step + 1) / totalSteps})`;
-    dotEls.forEach((d, idx) => {
-      d.classList.toggle("is-active", idx === step);
-      d.classList.toggle("is-done", idx < step);
-    });
-
-    btns.hidden = step === 0;
-    prevBtn.hidden = step === 0;
-    nextBtn.textContent = step === totalSteps - 1 ? "Mulai demo →" : "Lanjut →";
+  function renderView() {
+    clearComposerTimer();
     stage.replaceChildren();
 
     const act = document.createElement("div");
     act.className = "intro-act";
 
-    if (step === 0) {
+    if (view === "home") {
       act.classList.add("intro-hero");
       const kicker = document.createElement("span");
       kicker.className = "intro-kicker";
-      kicker.textContent = "01 · Pembukaan & Masalah";
+      kicker.textContent = "Klasifikasi Layanan Publik";
 
       const h1 = document.createElement("h1");
       h1.className = "intro-hero-title";
@@ -392,30 +256,29 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
       const ctas = document.createElement("div");
       ctas.className = "intro-hero-ctas";
 
-      const startBtn = document.createElement("button");
-      startBtn.type = "button";
-      startBtn.className = "intro-cta-glow";
-      startBtn.innerHTML = `<span class="intro-cta-sweep" aria-hidden="true"></span><span>Lihat Cara Kerja →</span>`;
-      startBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        goNext();
+      const infoBtn = document.createElement("button");
+      infoBtn.type = "button";
+      infoBtn.className = "intro-cta-glow";
+      infoBtn.innerHTML = `<span class="intro-cta-sweep" aria-hidden="true"></span><span>About</span>`;
+      infoBtn.addEventListener("click", () => {
+        view = "info";
+        renderView();
       });
 
       const directBtn = document.createElement("button");
       directBtn.type = "button";
       directBtn.className = "intro-cta-ghost";
       directBtn.textContent = "Langsung ke Demo";
-      directBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        closeIntro();
+      directBtn.addEventListener("click", () => {
+        closeIntro({ scrollToId: "coba" });
       });
-      ctas.append(startBtn, directBtn);
+      ctas.append(infoBtn, directBtn);
 
       const compWrap = document.createElement("div");
       compWrap.className = "intro-composer-wrap";
       const compCap = document.createElement("p");
       compCap.className = "intro-composer-caption";
-      compCap.textContent = "Tulis komentar langsung di sini atau klik Proses → untuk uji contoh";
+      compCap.textContent = "Tulis komentar langsung di sini atau klik Proses untuk uji contoh";
 
       const compBox = document.createElement("div");
       compBox.className = "intro-composer-box";
@@ -494,13 +357,12 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
       compInput.addEventListener("blur", syncGhostVisibility);
       compInput.addEventListener("input", syncGhostVisibility);
 
-      const runShortcut = (e) => {
-        e.stopPropagation();
+      const runShortcut = () => {
         const typed = compInput.value.trim();
         const item = phrases[ti];
         const chosen = typed || currentExamples?.per_label?.[item.cat]?.[0] || item.fallback;
         closeIntro({
-          skipHeroFocus: true,
+          scrollToId: "coba",
           afterClose: () => {
             if (onShortcut) onShortcut(chosen);
           },
@@ -510,12 +372,11 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
       compInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          runShortcut(e);
+          runShortcut();
         }
       });
 
       compBox.addEventListener("click", (e) => {
-        e.stopPropagation();
         if (!e.target.closest("button")) {
           compInput.focus();
         }
@@ -524,7 +385,7 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
       const compGo = document.createElement("button");
       compGo.type = "button";
       compGo.className = "intro-composer-go";
-      compGo.textContent = "Proses →";
+      compGo.textContent = "Proses";
       compGo.addEventListener("click", runShortcut);
 
       compRow.append(compPrompt, compGo);
@@ -554,193 +415,488 @@ export function initIntro({ examples, onModelsUpdate, onClose, onShortcut } = {}
       }
 
       act.append(kicker, h1, sub, ctas, compWrap);
-    } else if (step === 1) {
-      const kicker = document.createElement("span");
-      kicker.className = "intro-kicker";
-      kicker.textContent = "02 · Proses";
-      const title = document.createElement("p");
-      title.className = "intro-quote";
-      typeIntoElement(title, "Teks dibersihkan menjadi token kata.", typingTimers);
-
-      const compareBox = document.createElement("div");
-      compareBox.className = "intro-compare-box";
-      const lbl = document.createElement("span");
-      lbl.className = "intro-compare-label";
-      lbl.textContent = "Praproses Bi-LSTM (huruf kecil · bersih · tanpa stopword · stemming)";
-      const tokWrap = document.createElement("div");
-      tokWrap.className = "intro-tokens";
-      previewBiLSTMTokens(sampleText).forEach((tok, idx) => {
-        const span = document.createElement("span");
-        span.className = "intro-token";
-        span.style.setProperty("--tok-delay", `${idx * 35}ms`);
-        span.textContent = tok;
-        tokWrap.appendChild(span);
-      });
-      compareBox.append(lbl, tokWrap);
-
-      const note = document.createElement("p");
-      note.className = "intro-note";
-      note.textContent = "Sementara IndoBERT membaca teks asli secara utuh untuk menangkap konteks kalimat.";
-      act.append(kicker, title, compareBox, note);
-    } else if (step === 2) {
-      const kicker = document.createElement("span");
-      kicker.className = "intro-kicker";
-      kicker.textContent = "03 · Keputusan (IndoBERT · Data Asli)";
-
-      if (modelsError || predictError) {
-        const err = document.createElement("p");
-        err.className = "intro-note";
-        err.textContent = modelsError || predictError;
-        act.append(kicker, err);
-      } else if (!predictResult) {
-        const wait = document.createElement("p");
-        wait.className = "intro-quote";
-        typeIntoElement(wait, "Menghitung skor dari model IndoBERT...", typingTimers);
-        act.append(kicker, wait);
-        ensureDecisionLoaded();
-      } else {
-        const card = document.createElement("div");
-        card.className = "intro-decision-card anim-stamp-shake";
-
-        const top = document.createElement("div");
-        top.className = "intro-decision-top";
-        const left = document.createElement("div");
-        const lbl = document.createElement("div");
-        lbl.className = "intro-quote";
-        typeIntoElement(lbl, `${predictResult.label} · ${formatPercent(predictResult.prob, 1)}`, typingTimers);
-        left.appendChild(lbl);
-
-        const stamp = createStampSlam({
-          title: "TERKLASIFIKASI",
-          sub: predictResult.label,
-          tone: resolveStampTone(predictResult.label, { lowConfidence: predictResult.low_confidence }),
-          animate: true,
-        });
-        top.append(left, stamp);
-
-        const bars = document.createElement("div");
-        bars.className = "intro-bars";
-        predictResult.probs.forEach((p, idx) => {
-          const row = document.createElement("div");
-          row.className = "intro-bar-row";
-          const name = document.createElement("span");
-          name.textContent = p.label;
-          const track = document.createElement("div");
-          track.className = "intro-bar-track";
-          const fill = document.createElement("div");
-          fill.className = `intro-bar-fill ${idx === 0 ? "is-top" : ""}`;
-          fill.style.width = `${(p.prob * 100).toFixed(1)}%`;
-          track.appendChild(fill);
-          const pct = document.createElement("strong");
-          pct.textContent = formatPercent(p.prob, 1);
-          row.append(name, track, pct);
-          bars.appendChild(row);
-        });
-
-        card.append(top, bars);
-        act.append(kicker, card);
-      }
-    } else if (step === 3) {
-      const kicker = document.createElement("span");
-      kicker.className = "intro-kicker";
-      kicker.textContent = "04 · Proyek";
-      const title = document.createElement("h2");
-      title.className = "intro-quote";
-      typeIntoElement(title, "Klasifikasi Komentar Layanan Pemerintah", typingTimers);
-
-      const desc = document.createElement("p");
-      desc.className = "intro-note";
-      desc.textContent =
-        "Aplikasi lokal untuk mengklasifikasikan komentar warga ke lima bidang layanan pemerintah menggunakan Bi-LSTM dan IndoBERT. Setiap prediksi disertai confidence chart dan analisis kata paling berpengaruh.";
-      const stats = document.createElement("div");
-      stats.className = "intro-stats";
-      [
-        ["5.945", "komentar warga"],
-        ["5", "kategori layanan"],
-        ["2", "model (Bi-LSTM & IndoBERT)"],
-      ].forEach(([val, lbl]) => {
-        const box = document.createElement("div");
-        box.className = "intro-stat-card";
-        const v = document.createElement("div");
-        v.className = "intro-stat-val";
-        v.textContent = val;
-        const l = document.createElement("div");
-        l.className = "intro-stat-lbl";
-        l.textContent = lbl;
-        box.append(v, l);
-        stats.appendChild(box);
-      });
-      act.append(kicker, title, desc, stats);
     } else {
+      act.classList.add("intro-info-view", "intro-folder-view");
+
+      const topRow = document.createElement("div");
+      topRow.className = "intro-info-top";
+
       const kicker = document.createElement("span");
       kicker.className = "intro-kicker";
-      kicker.textContent = "05 · Tim";
-      const heading = document.createElement("h2");
-      heading.className = "intro-quote";
-      typeIntoElement(heading, "Disusun oleh Kelompok 6", typingTimers);
-      const grid = document.createElement("div");
-      grid.className = "intro-team-grid";
-      renderTeamSection(grid);
-      act.append(kicker, heading, grid);
+      kicker.textContent = "Tentang Kelompok 6";
+
+      const closeX = document.createElement("button");
+      closeX.type = "button";
+      closeX.className = "intro-close-x";
+      closeX.setAttribute("aria-label", "Tutup dan kembali");
+      closeX.title = "Kembali";
+      closeX.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>`;
+      closeX.addEventListener("click", () => {
+        view = "home";
+        renderView();
+      });
+      topRow.append(kicker, closeX);
+
+      let activeModalIdx = null;
+      let modalEl = null;
+      let currentTransition = null;
+      let closing = false;
+      let lastFocused = null;
+      let openRevealTimer = 0;
+      const fanCards = [];
+      activeFanCards = fanCards;
+      activeModalRef = { getEl: () => modalEl, getIdx: () => activeModalIdx };
+
+      function resetIntroForClose() {
+        fanCards.forEach((c) => {
+          if (c) releaseCardOpacity(c);
+        });
+        folderCard.style.opacity = "";
+      }
+
+      function returnFocusTo(idx) {
+        const target = (idx !== null && fanCards[idx]) || lastFocused;
+        lastFocused = null;
+        if (!target || typeof target.focus !== "function") return;
+        try {
+          target.focus({ preventScroll: true });
+        } catch (_) {
+          target.focus();
+        }
+      }
+
+      function finishClose() {
+        if (openRevealTimer) {
+          window.clearTimeout(openRevealTimer);
+          openRevealTimer = 0;
+        }
+        if (currentTransition) {
+          currentTransition.cancel();
+          currentTransition = null;
+        }
+        const idx = activeModalIdx;
+        if (modalEl) {
+          modalEl.remove();
+          modalEl = null;
+        }
+        activeModalIdx = null;
+        closing = false;
+        document.body.style.overflow = "";
+        window.removeEventListener("keydown", onModalKey);
+        resetIntroForClose();
+        returnFocusTo(idx);
+      }
+
+      function focusFirstControl() {
+        if (!modalEl) return;
+        const el =
+          modalEl.querySelector('[data-nav="close"]') || modalEl.querySelector('[data-nav="next"]');
+        if (!el) return;
+        try {
+          el.focus({ preventScroll: true });
+        } catch (_) {
+          el.focus();
+        }
+      }
+
+      function revealContent() {
+        if (!modalEl) return;
+        const bodyEl = modalEl.querySelector(".folder-modal-body");
+        if (!bodyEl) return;
+        bodyEl.animate(
+          [
+            { opacity: 0.2, transform: "translateY(10px)" },
+            { opacity: 1, transform: "translateY(0px)" },
+          ],
+          { duration: 360, delay: 45, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" }
+        );
+      }
+
+      function closeModal() {
+        if (!modalEl || closing) return;
+        closing = true;
+
+        const idx = activeModalIdx;
+        const cardEl = idx !== null ? fanCards[idx] : null;
+        const panelEl = modalEl.querySelector(".folder-modal-portrait");
+        const reduced = prefersReducedMotion();
+
+        // Masih animasi membuka: balik arah dari posisi sekarang, tanpa lompatan.
+        if (currentTransition) {
+          const opening = currentTransition;
+          currentTransition = null;
+          if (openRevealTimer) {
+            window.clearTimeout(openRevealTimer);
+            openRevealTimer = 0;
+          }
+          modalEl.classList.add("is-flying");
+          if (typeof opening.reverse === "function") {
+            opening.reverse(() => finishClose());
+          } else {
+            opening.cancel();
+            finishClose();
+          }
+          return;
+        }
+
+        const modalBox = modalEl.querySelector(".folder-modal");
+        if (modalBox && !reduced) {
+          // Panel kiri langsung diambil alih flyer; sisi kanan (teks) memudar.
+          if (panelEl) panelEl.style.visibility = "hidden";
+          modalBox.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: 120,
+            easing: "ease-out",
+            fill: "both",
+          });
+        }
+
+        if (cardEl && panelEl && !reduced) {
+          currentTransition = runCardFlipBack({
+            cardEl,
+            panelEl,
+            backdropEl: modalEl,
+            onDone: () => {
+              currentTransition = null;
+              finishClose();
+            },
+          });
+        } else {
+          modalEl.classList.remove("is-flying");
+          const anim = modalEl.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: reduced ? 150 : 200,
+            easing: "ease-out",
+            fill: "both",
+          });
+          anim.onfinish = () => finishClose();
+        }
+      }
+
+      function onModalKey(e) {
+        if (activeModalIdx === null || closing || currentTransition) return;
+        if (e.key === "Escape") {
+          closeModal();
+          return;
+        }
+        if (e.key === "ArrowLeft") {
+          openModal((activeModalIdx - 1 + TEAM_DATA.members.length) % TEAM_DATA.members.length, null, -1);
+        }
+        if (e.key === "ArrowRight") {
+          openModal((activeModalIdx + 1) % TEAM_DATA.members.length, null, 1);
+        }
+      }
+
+      function buildModalHtml(m, idx) {
+        const toolsHtml = (m.tools || []).map((t) => `<span class="rmc-spot-tag">${t}</span>`).join("");
+        const photoMarkup = m.photo
+          ? `<img src="${m.photo}" alt="Foto ${m.name}" class="folder-modal-img">`
+          : `<div class="folder-modal-empty" aria-label="Placeholder foto ${m.name}"><svg viewBox="0 0 24 24" width="60" height="60" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg></div>`;
+        return `
+          <div class="folder-modal" role="dialog" aria-modal="true" aria-label="Detail ${m.name}">
+            <div class="folder-modal-portrait">
+              ${photoMarkup}
+              <span class="rmc-spot-num">${m.num}</span>
+            </div>
+            <div class="folder-modal-body">
+              <div class="folder-modal-top">
+                <span class="folder-modal-counter">${idx + 1} / ${TEAM_DATA.members.length}</span>
+                <div class="folder-modal-nav">
+                  <button type="button" class="rmc-arrow-btn" data-nav="prev" aria-label="Anggota sebelumnya">
+                    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
+                  </button>
+                  <button type="button" class="rmc-arrow-btn" data-nav="next" aria-label="Anggota berikutnya">
+                    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+                  </button>
+                  <button type="button" class="intro-close-x" data-nav="close" aria-label="Tutup detail">
+                    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="rmc-spot-head">
+                <div>
+                  <h2 class="rmc-spot-name">${m.name}</h2>
+                  <p class="rmc-spot-role">${m.role}</p>
+                </div>
+                <span class="rmc-spot-nim">${m.nim}</span>
+              </div>
+              <div class="rmc-spot-facts">
+                <div><span>Program Studi</span><strong>${m.program || "Teknik Informatika"}</strong></div>
+                <div><span>Institusi</span><strong>${m.campus || "UIN Alauddin Makassar"}</strong></div>
+                <div><span>Fokus Utama</span><strong>${m.focus || "-"}</strong></div>
+                <div><span>Nama Lengkap</span><strong>${m.fullName || `${m.name} (lengkapi di team.js)`}</strong></div>
+              </div>
+              <p class="rmc-spot-bio">${m.bio || ""}</p>
+              <div class="rmc-spot-tags">${toolsHtml}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function wireModalControls(idx) {
+        modalEl.querySelector(".folder-modal-img")?.addEventListener("error", (e) => {
+          const imgEl = e.currentTarget;
+          const empty = document.createElement("div");
+          empty.className = "folder-modal-empty";
+          empty.setAttribute("aria-label", `Placeholder foto ${m.name}`);
+          empty.innerHTML = `<svg viewBox="0 0 24 24" width="60" height="60" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg>`;
+          imgEl.replaceWith(empty);
+        });
+
+        modalEl.querySelector('[data-nav="prev"]')?.addEventListener("click", () => {
+          openModal((idx - 1 + TEAM_DATA.members.length) % TEAM_DATA.members.length, null, -1);
+        });
+        modalEl.querySelector('[data-nav="next"]')?.addEventListener("click", () => {
+          openModal((idx + 1) % TEAM_DATA.members.length, null, 1);
+        });
+        modalEl.querySelector('[data-nav="close"]')?.addEventListener("click", closeModal);
+      }
+
+      function transitionContent(direction, reduced) {
+        const panelEl = modalEl.querySelector(".folder-modal-portrait");
+        const parts = modalEl.querySelectorAll(
+          ".rmc-spot-head, .rmc-spot-facts, .rmc-spot-bio, .rmc-spot-tags"
+        );
+        const counterEl = modalEl.querySelector(".folder-modal-counter");
+        const dx = reduced ? 0 : direction * 16;
+
+        // Panel kiri (foto) + teks bergeser; bar navigasi tetap diam.
+        [panelEl, ...parts, counterEl].forEach((el) => {
+          if (!el) return;
+          el.animate(
+            [
+              { opacity: reduced ? 0.4 : 0.2, transform: `translateX(${dx}px)` },
+              { opacity: 1, transform: "translateX(0px)" },
+            ],
+            {
+              duration: reduced ? 150 : 260,
+              easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+              fill: "both",
+            }
+          );
+        });
+      }
+
+      function openModal(idx, cardEl = null, dir = 0) {
+        const m = TEAM_DATA.members[idx] || TEAM_DATA.members[0];
+        const isFirst = !modalEl;
+        const reduced = prefersReducedMotion();
+
+        // Jangan menumpuk transisi: abaikan navigasi saat animasi masih jalan.
+        if (!isFirst && (closing || currentTransition)) return;
+
+        const prevIdx = activeModalIdx;
+        activeModalIdx = idx;
+        if (!lastFocused) lastFocused = cardEl || document.activeElement;
+
+        if (isFirst) {
+          modalEl = document.createElement("div");
+          modalEl.className = "folder-modal-backdrop is-flip";
+          modalEl.addEventListener("click", (e) => {
+            if (e.target === modalEl) closeModal();
+          });
+          document.body.appendChild(modalEl);
+          document.body.style.overflow = "hidden";
+          window.addEventListener("keydown", onModalKey);
+        }
+
+        modalEl.innerHTML = buildModalHtml(m, idx);
+        wireModalControls(idx);
+
+        if (isFirst) {
+          const panelEl = modalEl.querySelector(".folder-modal-portrait");
+
+          // Kunci kipas dalam keadaan terbuka supaya posisi kartu asal stabil
+          // (dipakai sebagai tujuan animasi saat modal ditutup).
+          folderCard.classList.add("is-open");
+
+          if (cardEl && panelEl && !reduced) {
+            const thisModal = modalEl;
+            thisModal.classList.add("is-flying");
+            thisModal.style.opacity = "0";
+
+            // Fase 2: panel kanan masuk pada 280ms, panel kiri menunggu flyer.
+            openRevealTimer = window.setTimeout(() => {
+              openRevealTimer = 0;
+              if (modalEl !== thisModal) return;
+              thisModal.classList.remove("is-flying");
+              thisModal.classList.add("is-portrait-hidden");
+
+              const box = thisModal.querySelector(".folder-modal");
+              if (box) {
+                box.animate([{ opacity: 0 }, { opacity: 1 }], {
+                  duration: 460,
+                  easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+                  fill: "both",
+                });
+              }
+
+              const bodyEl = thisModal.querySelector(".folder-modal-body");
+              if (!bodyEl) return;
+              const stacked = window.matchMedia("(max-width: 760px)").matches;
+              bodyEl.animate(
+                [
+                  { opacity: 0.2, transform: stacked ? "translateY(24px)" : "translateX(32px)" },
+                  { opacity: 1, transform: "translate(0px, 0px)" },
+                ],
+                { duration: 460, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" }
+              );
+              thisModal
+                .querySelectorAll(".rmc-spot-head, .rmc-spot-facts, .rmc-spot-bio, .rmc-spot-tags")
+                .forEach((el) => {
+                  el.animate(
+                    [
+                      { opacity: 0, transform: "translateY(10px)" },
+                      { opacity: 1, transform: "translateY(0px)" },
+                    ],
+                    {
+                      duration: 360,
+                      delay: 145,
+                      easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+                      fill: "both",
+                    }
+                  );
+                });
+            }, 280);
+
+            const controller = runCardFlip({
+              cardEl,
+              panelEl,
+              backdropEl: modalEl,
+              onReveal: () => {
+                if (openRevealTimer) {
+                  window.clearTimeout(openRevealTimer);
+                  openRevealTimer = 0;
+                }
+                modalEl.classList.remove("is-flying");
+                modalEl.classList.remove("is-portrait-hidden");
+                modalEl.style.opacity = "1";
+                if (currentTransition === controller) currentTransition = null;
+                focusFirstControl();
+              },
+            });
+            currentTransition = controller;
+          } else {
+            modalEl.style.opacity = "0";
+            modalEl
+              .animate([{ opacity: 0 }, { opacity: 1 }], {
+                duration: reduced ? 150 : 220,
+                easing: "ease-out",
+                fill: "both",
+              })
+              .addEventListener("finish", () => {
+                if (!modalEl) return;
+                modalEl.style.opacity = "1";
+                focusFirstControl();
+              });
+            if (!reduced) revealContent();
+          }
+        } else if (prevIdx !== idx) {
+          if (prevIdx !== null && fanCards[prevIdx]) {
+            releaseCardOpacity(fanCards[prevIdx]);
+          }
+          transitionContent(dir || (idx >= prevIdx ? 1 : -1), reduced);
+        }
+      }
+
+      const folderCard = document.createElement("div");
+      folderCard.className = "folder-card";
+
+      const folderGlow = document.createElement("div");
+      folderGlow.className = "folder-glow";
+      folderGlow.setAttribute("aria-hidden", "true");
+
+      const folderStage = document.createElement("div");
+      folderStage.className = "folder-stage";
+
+      const folderBack = document.createElement("div");
+      folderBack.className = "folder-back";
+      const folderTab = document.createElement("div");
+      folderTab.className = "folder-tab";
+      const folderFront = document.createElement("div");
+      folderFront.className = "folder-front";
+      const folderGloss = document.createElement("div");
+      folderGloss.className = "folder-gloss";
+      folderGloss.setAttribute("aria-hidden", "true");
+
+      folderStage.append(folderBack, folderTab);
+
+      TEAM_DATA.members.slice(0, 3).forEach((m, idx) => {
+        const fan = document.createElement("button");
+        fan.type = "button";
+        fan.className = `folder-fan-card is-pos-${idx}`;
+        fan.style.setProperty("--fan-delay", `${idx * 50}ms`);
+        fan.setAttribute("aria-label", `Buka detail ${m.name}`);
+
+        if (m.photo) {
+          const img = document.createElement("img");
+          img.src = m.photo;
+          img.alt = m.name;
+          img.className = "folder-fan-img";
+          img.draggable = false;
+          img.addEventListener("error", () => {
+            const empty = document.createElement("div");
+            empty.className = "folder-fan-empty";
+            empty.innerHTML = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg>`;
+            img.replaceWith(empty);
+          });
+          fan.appendChild(img);
+        } else {
+          const empty = document.createElement("div");
+          empty.className = "folder-fan-empty";
+          empty.innerHTML = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M5 20.5a7 7 0 0 1 14 0"/></svg>`;
+          fan.appendChild(empty);
+        }
+
+        const scrim = document.createElement("span");
+        scrim.className = "folder-fan-scrim";
+        const label = document.createElement("span");
+        label.className = "folder-fan-title";
+        label.textContent = m.name;
+
+        fan.append(scrim, label);
+        fan.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openModal(idx, fan);
+        });
+        fanCards[idx] = fan;
+        folderStage.appendChild(fan);
+      });
+
+      folderStage.append(folderFront, folderGloss);
+
+      const folderTitle = document.createElement("h2");
+      folderTitle.className = "folder-title";
+      folderTitle.textContent = TEAM_DATA.groupName;
+
+      const folderSub = document.createElement("p");
+      folderSub.className = "folder-sub";
+      folderSub.textContent = `${TEAM_DATA.members.length} anggota · Teknik Informatika`;
+
+      const folderHint = document.createElement("p");
+      folderHint.className = "folder-hover-hint";
+      folderHint.textContent = "Arahkan kursor atau klik untuk membuka";
+
+      folderCard.addEventListener("click", () => {
+        folderCard.classList.toggle("is-open");
+      });
+
+      folderCard.append(folderGlow, folderStage, folderTitle, folderSub, folderHint);
+
+      const supNote = document.createElement("p");
+      supNote.className = "intro-sup-note";
+      supNote.innerHTML = `Asisten Dosen: <strong>${TEAM_DATA.supervisors.join(" · ")}</strong>`;
+
+      act.append(topRow, folderCard, supNote);
     }
 
     stage.appendChild(act);
   }
 
-  function goNext() {
-    if (step < totalSteps - 1) {
-      step += 1;
-      renderStep();
-    } else {
-      closeIntro();
-    }
-  }
-
-  function goPrev() {
-    if (step > 0) {
-      step -= 1;
-      renderStep();
-    }
-  }
-
-  function onKeyDown(e) {
-    if (root.hidden) return;
-    if (e.key === "Escape") {
-      e.preventDefault();
-      closeIntro();
-      return;
-    }
-    if (e.target.closest("input, textarea")) return;
-    if (e.key === "ArrowRight" || e.key === " ") {
-      if (document.activeElement?.tagName === "BUTTON" && e.key === " ") return;
-      e.preventDefault();
-      goNext();
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      goPrev();
-    }
-  }
-
-  stage.addEventListener("click", (e) => {
-    if (e.target.closest("button, a, input, textarea, .intro-composer-box")) return;
-    goNext();
-  });
-  nextBtn.addEventListener("click", goNext);
-  prevBtn.addEventListener("click", goPrev);
-  skipBtn.addEventListener("click", closeIntro);
-  document.addEventListener("keydown", onKeyDown);
-
-  renderStep();
-  ensureDecisionLoaded();
-  skipBtn.focus();
+  renderView();
+  if (onClose) onClose();
 
   return {
     updateExamples(nextExamples) {
       currentExamples = nextExamples;
-      if (nextExamples?.per_label?.Infrastruktur?.[0]) {
-        sampleText = nextExamples.per_label.Infrastruktur[0];
-        if (step === 0 || step === 1) renderStep();
-      }
     },
   };
 }

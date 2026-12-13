@@ -4,10 +4,13 @@
 
 .bolt-process-section {
   position: relative;
-  padding: 44px 24px 80px;
+  min-height: calc(100svh - 72px);
+  padding: 96px 24px 120px;
+  scroll-margin-top: 72px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   background: var(--paper);
   border-top: 1px solid var(--hairline);
 }
@@ -16,7 +19,7 @@
   position: relative;
   z-index: 5;
   width: 100%;
-  max-width: 740px;
+  max-width: 900px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -81,8 +84,8 @@
 
 .bolt-subtitle {
   margin: 0 auto;
-  max-width: 560px;
-  font-size: 16px;
+  max-width: 660px;
+  font-size: 18px;
   line-height: 1.6;
   color: var(--grey);
 }
@@ -90,19 +93,28 @@
 .bolt-composer-shell {
   position: relative;
   width: 100%;
-  max-width: 680px;
+  max-width: 840px;
   margin-bottom: 22px;
 }
 
 .bolt-composer-card {
   position: relative;
-  border-radius: 24px;
+  border-radius: 26px;
   background: #1f2023;
   border: 1px solid #3a3b40;
-  padding: 10px 14px 10px;
+  padding: 16px 20px 14px;
   text-align: left;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.24);
   transition: border-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+
+.bolt-composer-card.is-filled-pulse {
+  animation: composerPulse 480ms var(--ease-out);
+}
+
+@keyframes composerPulse {
+  0% { box-shadow: 0 0 0 0 rgba(69, 90, 255, 0.45), 0 8px 30px rgba(0, 0, 0, 0.24); }
+  100% { box-shadow: 0 0 0 8px rgba(69, 90, 255, 0), 0 8px 30px rgba(0, 0, 0, 0.24); }
 }
 
 .bolt-composer-card:focus-within {
@@ -123,10 +135,10 @@
 }
 
 .bolt-textarea {
-  min-height: 52px;
-  font-size: 15px;
-  line-height: 1.5;
-  padding: 8px 10px 4px;
+  min-height: 112px;
+  font-size: 17px;
+  line-height: 1.55;
+  padding: 10px 12px 6px;
   background: transparent !important;
   border: none !important;
   outline: none !important;
@@ -319,8 +331,13 @@
   display: grid;
   grid-template-columns: 0.94fr 1.12fr 0.94fr;
   align-items: end;
-  gap: 16px;
-  margin: 22px 0 24px;
+  gap: 12px;
+  min-height: 276px;
+  margin: 20px 0 8px;
+}
+
+.lb-podium.has-five {
+  grid-template-columns: 0.88fr 0.96fr 1.16fr 0.96fr 0.88fr;
 }
 
 .lb-podium-slot {
@@ -328,6 +345,15 @@
   flex-direction: column;
   align-items: stretch;
   transition: transform 180ms var(--ease-out);
+}
+
+.lb-podium.is-animating .lb-podium-slot {
+  animation: podiumCardFade 420ms ease-out forwards;
+}
+
+@keyframes podiumCardFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .lb-podium-slot:hover {
@@ -431,6 +457,8 @@
 }
 
 .lb-podium-step {
+  --step-h: 24px;
+  height: var(--step-h);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -441,7 +469,23 @@
   border-radius: 0 0 10px 10px;
   border: 1px solid var(--hairline);
   border-top: none;
+  overflow: hidden;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent);
+}
+
+.lb-podium.is-animating .lb-podium-step {
+  animation: stepGrow 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lb-podium.is-animating .lb-podium-step.is-rank-5 { animation-duration: 520ms; }
+.lb-podium.is-animating .lb-podium-step.is-rank-4 { animation-duration: 660ms; }
+.lb-podium.is-animating .lb-podium-step.is-rank-3 { animation-duration: 820ms; }
+.lb-podium.is-animating .lb-podium-step.is-rank-2 { animation-duration: 1050ms; }
+.lb-podium.is-animating .lb-podium-step.is-rank-1 { animation-duration: 1450ms; }
+
+@keyframes stepGrow {
+  from { height: 0; opacity: 0.3; }
+  to { height: var(--step-h); opacity: 1; }
 }
 
 :root[data-theme="light"] .lb-podium-step {
@@ -449,18 +493,26 @@
 }
 
 .lb-podium-step.is-rank-1 {
-  height: 78px;
+  --step-h: 112px;
   color: var(--accent-text);
   border-color: var(--accent);
   background: linear-gradient(180deg, rgba(46, 71, 255, 0.24), rgba(46, 71, 255, 0.04));
 }
 
 .lb-podium-step.is-rank-2 {
-  height: 44px;
+  --step-h: 76px;
 }
 
 .lb-podium-step.is-rank-3 {
-  height: 18px;
+  --step-h: 52px;
+}
+
+.lb-podium-step.is-rank-4 {
+  --step-h: 34px;
+}
+
+.lb-podium-step.is-rank-5 {
+  --step-h: 22px;
 }
 
 .lb-row-icon {
@@ -516,9 +568,17 @@
   color: #ffffff;
 }
 
-@media (max-width: 640px) {
-  .lb-podium {
+@media (max-width: 767px) {
+  .lb-podium,
+  .lb-podium.has-five {
+    grid-template-columns: 0.94fr 1.12fr 0.94fr;
     gap: 8px;
+    min-height: 240px;
+  }
+
+  .lb-podium-slot.is-rank-4,
+  .lb-podium-slot.is-rank-5 {
+    display: none;
   }
 
   .lb-podium-card {

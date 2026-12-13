@@ -3,7 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>document.documentElement.classList.add("js");</script>
+  <!-- Isi content dengan URL Hugging Face Space (mis. https://username-nlp-part2.hf.space) saat deploy ke Vercel -->
+  <meta name="nlp-api-base" content="">
+  <script>
+    (function () {
+      var KEY = "nlp_part2_theme";
+      try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {}
+      var theme = null;
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var pt = params.get("theme");
+        if (pt === "dark" || pt === "light") theme = pt;
+        if (!theme) {
+          var jr = params.get("jam");
+          var h = jr !== null && jr !== "" && !isNaN(Number(jr))
+            ? ((Number(jr) % 24) + 24) % 24
+            : (new Date().getHours() + new Date().getMinutes() / 60);
+          theme = h >= 6 && h < 18 ? "light" : "dark";
+        }
+      } catch (e) {
+        var nowH = new Date().getHours();
+        theme = nowH >= 6 && nowH < 18 ? "light" : "dark";
+      }
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.classList.add("js");
+    })();
+  </script>
   <title>Klasifikasi Komentar Layanan Pemerintah — Kelompok 6</title>
   <link rel="preload" href="/static/fonts/BricolageGrotesque-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -13,12 +38,12 @@
   <link rel="stylesheet" href="/static/css/sections.css">
   <link rel="stylesheet" href="/static/css/motion.css">
   <link rel="stylesheet" href="/static/css/intro.css">
+  <link rel="stylesheet" href="/static/css/card-transition.css">
+  <link rel="stylesheet" href="/static/css/scroll-depth.css">
+  <link rel="stylesheet" href="/static/css/sky.css">
 </head>
 <body id="top">
-  <!-- 0. Intro 5 Babak -->
-  <div id="muat" hidden></div>
-
-  <!-- 1. Sticky Top Bar -->
+  <!-- 1. Fixed Top Bar (transparan di atas, muncul bertahap saat di-scroll) -->
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="topbar-left">
@@ -28,26 +53,42 @@
           <span id="nav-status-text">Memuat model...</span>
         </span>
       </div>
-      <nav class="topbar-nav" aria-label="Navigasi utama">
-        <a href="#coba">Coba</a>
-        <a href="#cara-kerja">Cara kerja</a>
-        <a href="#performa">Performa</a>
-        <a href="#tim">Tim</a>
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <a href="#top">Home</a>
+        <a href="#cara-kerja">How It Works</a>
+        <a href="#coba">Try Demo</a>
+        <a href="#performa">Performance</a>
+        <a href="#keliru">Error Analysis</a>
+        <a href="#dataset">Dataset</a>
       </nav>
       <div class="topbar-right">
+        <div class="sky-time-wrap">
+          <button type="button" id="sky-time-btn" class="theme-toggle sky-time-btn" aria-expanded="false" aria-controls="sky-time-panel" aria-label="Atur waktu langit" title="Atur waktu langit">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+          </button>
+          <div id="sky-time-panel" class="sky-time-panel" role="dialog" aria-label="Pengaturan waktu langit" hidden>
+            <div class="sky-panel-head">
+              <span id="sky-time-readout" class="sky-time-readout">12.00</span>
+              <span id="sky-time-period" class="sky-time-period">Siang</span>
+            </div>
+            <input id="sky-time-slider" class="sky-time-slider" type="range" min="0" max="1435" step="5" value="720" aria-label="Geser jam">
+            <div class="sky-panel-speeds" role="group" aria-label="Kecepatan waktu">
+              <button type="button" class="sky-speed-btn is-active" data-speed="nyata">Nyata</button>
+              <button type="button" class="sky-speed-btn" data-speed="cepat">Cepat</button>
+              <button type="button" class="sky-speed-btn" data-speed="jeda">Jeda</button>
+            </div>
+            <button type="button" id="sky-time-now" class="sky-now-btn">Jam sekarang</button>
+          </div>
+        </div>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Ganti mode terang atau gelap" title="Ganti mode terang / gelap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
           </svg>
         </button>
-        <a href="#coba" class="nav-cta">
-          Coba Demo
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
-        </a>
         <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Buka menu navigasi">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -58,13 +99,18 @@
       </div>
     </div>
     <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
-    <nav id="mobile-drawer" class="mobile-drawer" aria-label="Navigasi mobile" hidden>
-      <a href="#coba">Coba</a>
-      <a href="#cara-kerja">Cara kerja</a>
-      <a href="#performa">Performa</a>
-      <a href="#tim">Tim</a>
+    <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation" hidden>
+      <a href="#top">Home</a>
+      <a href="#cara-kerja">How It Works</a>
+      <a href="#coba">Try Demo</a>
+      <a href="#performa">Performance</a>
+      <a href="#keliru">Error Analysis</a>
+      <a href="#dataset">Dataset</a>
     </nav>
   </header>
+
+  <!-- 0. Pembukaan 5 Babak (bagian paling atas, bisa di-scroll naik/turun) -->
+  <section id="muat" class="intro-overlay" aria-label="Pembukaan"></section>
 
   <main>
     <!-- 2. Hero -->
@@ -76,7 +122,6 @@
             <span class="hero-line" style="--line-delay: 70ms">KOMENTAR</span>
             <span class="hero-line" style="--line-delay: 140ms">LAYANAN PEMERINTAH</span>
           </h1>
-          <div id="hero-stamp-slot" class="hero-stamp-slot" aria-hidden="true"></div>
         </div>
         <div class="hero-bottom">
           <p class="hero-sub">
@@ -84,36 +129,41 @@
           </p>
           <div class="hero-meta">
             <span class="hero-kicker">Mini Project NLP Part 2</span>
-            <a href="#coba" class="hero-cta">
-              Coba sekarang
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
           </div>
-        </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. Coba Sendiri (Minimalist Prompt Box + Results Below) -->
+    <!-- 3. Cara Kerja -->
+    <section id="cara-kerja" class="editorial-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <h2 class="section-title">Cara kerja</h2>
+            <p class="section-sub">Alur nyata dari satu kalimat contoh hingga label prediksi.</p>
+          </div>
+        </div>
+        <div id="how-it-works-grid" class="steps-grid pipeline-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. Coba Sendiri (Minimalist Prompt Box + Results Below) -->
     <section id="coba" class="console-section bolt-process-section" aria-label="Konsol klasifikasi komentar">
       <div class="bolt-stage">
-        <div class="bolt-badge-wrap">
+        <div class="bolt-badge-wrap reveal" style="--reveal-delay: 0ms">
           <span class="bolt-badge">
             <span class="status-dot is-ready" aria-hidden="true"></span>
             <span>COBA SENDIRI · 5 BIDANG LAYANAN</span>
           </span>
         </div>
 
-        <div class="bolt-header">
+        <div class="bolt-header reveal" style="--reveal-delay: 80ms">
           <p class="bolt-subtitle">
             Tulis komentar warga, pilih model IndoBERT atau Bi-LSTM, lalu tekan kirim untuk melihat hasil di bawah.
           </p>
         </div>
 
-        <div class="bolt-composer-shell">
+        <div class="bolt-composer-shell reveal" style="--reveal-delay: 160ms">
           <div class="bolt-composer-rim" aria-hidden="true"></div>
           <div class="bolt-composer-card">
             <form id="predict-form" class="composer is-expanded" novalidate>
@@ -218,9 +268,7 @@
           </div>
         </div>
 
-        <div class="bolt-import-row">
-          <span class="bolt-import-label">atau coba kategori:</span>
-          <div id="example-chips" class="example-chips bolt-chips"></div>
+        <div class="bolt-import-row reveal" style="--reveal-delay: 240ms">
           <button type="button" id="clear-btn" class="ep-btn-ghost bolt-clear-btn">Bersihkan</button>
         </div>
 
@@ -238,17 +286,6 @@
             <div id="turns-list" class="turns-list" aria-live="polite"></div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- 4. Cara Kerja -->
-    <section id="cara-kerja" class="editorial-section">
-      <div class="container">
-        <div class="section-header reveal">
-          <h2 class="section-title">Cara kerja</h2>
-          <p class="section-sub">Alur nyata dari satu kalimat contoh hingga label prediksi.</p>
-        </div>
-        <div id="how-it-works-grid" class="steps-grid"></div>
       </div>
     </section>
 
@@ -271,12 +308,16 @@
 
         <div class="perf-split-grid">
           <div class="perf-box reveal">
-            <h3 class="perf-box-title">Matriks konfusi 5×5</h3>
+            <h3 class="perf-box-title">Matriks konfusi (baris: asli, kolom: prediksi)</h3>
             <div id="confusion-matrix" class="cm-grid"></div>
+            <p id="cm-max-error-note" class="cm-max-error-note"></p>
+            <p id="cm-cell-readout" class="cm-cell-readout" aria-live="polite">Arahkan kursor atau fokus ke sel untuk melihat rincian.</p>
           </div>
 
           <div class="perf-box reveal">
-            <h3 class="perf-box-title">Perbandingan Part 1 vs Part 2</h3>
+            <h3 class="perf-box-title">Akurasi pada split yang sama (mulai dari 0%)</h3>
+            <div id="perf-accuracy-bars" class="perf-acc-bars"></div>
+            <h3 class="perf-box-title perf-sub-title">Perbandingan Part 1 vs Part 2</h3>
             <div class="table-wrap">
               <table class="compare-table">
                 <thead>
@@ -301,36 +342,47 @@
       </div>
     </section>
 
-    <!-- 6. Tim dan Pembimbing -->
-    <section id="tim" class="editorial-section">
+    <!-- 6. Di Mana Model Keliru -->
+    <section id="keliru" class="editorial-section">
       <div class="container">
-        <div id="team-grid-root" class="team-grid"></div>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Di mana model keliru</h2>
+          </div>
+          <p class="section-sub">Contoh dari data uji (IndoBERT)</p>
+        </div>
+
+        <div id="errors-cards-grid" class="errors-grid"></div>
+
+        <h3 class="limitations-heading">Batasan</h3>
+        <div id="limitations-grid" class="limitations-grid"></div>
       </div>
     </section>
 
-    <!-- 7. Kategori -->
-    <section class="categories-section" aria-label="Lima kategori layanan">
+    <!-- 7. Dataset Interaktif -->
+    <section id="dataset" class="editorial-section">
       <div class="container">
-        <div class="categories-row">
-          <span>Infrastruktur</span>
-          <span class="cat-star" aria-hidden="true">*</span>
-          <span>Kesehatan</span>
-          <span class="cat-star" aria-hidden="true">*</span>
-          <span>Pelayanan Administrasi</span>
-          <span class="cat-star" aria-hidden="true">*</span>
-          <span>Pendidikan</span>
-          <span class="cat-star" aria-hidden="true">*</span>
-          <span>Transportasi Publik</span>
+        <div class="section-header reveal">
+          <div>
+            <h2 class="section-title">Dataset</h2>
+            <p class="section-sub">5.945 komentar warga pada 5 bidang layanan publik. Klik kategori, titik kurva, atau segmen split untuk menjelajah.</p>
+          </div>
         </div>
+        <div id="dataset-explorer" class="ds-explorer"></div>
       </div>
     </section>
   </main>
 
-  <!-- 8. Footer -->
+  <!-- 7. Footer -->
   <footer class="footer">
-    <div class="container footer-inner">
-      <span>Mini Project NLP Part 2 · Teknik Informatika · UIN Alauddin Makassar · 2026</span>
-      <a href="#top" class="footer-top-link">Kembali ke atas ↑</a>
+    <div class="container">
+      <div class="footer-inner footer-bottom">
+        <span>Mini Project NLP Part 2 · Teknik Informatika · UIN Alauddin Makassar · 2026</span>
+        <div class="footer-links">
+          <a href="https://github.com/Ackerman237/nlp-part-2" target="_blank" rel="noopener noreferrer" class="footer-github-link">GitHub</a>
+          <a href="#top" class="footer-top-link">Kembali ke atas</a>
+        </div>
+      </div>
     </div>
   </footer>
 

@@ -1,0 +1,18 @@
+.sd-item {
+  will-change: transform, opacity;
+  transform-origin: center center;
+}
+
+/* Matikan transition .reveal bawaan hanya pada elemen yang dikelola scroll-depth */
+.reveal.sd-item,
+.reveal.sd-item.is-visible {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-item {
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto;
+  }
+}

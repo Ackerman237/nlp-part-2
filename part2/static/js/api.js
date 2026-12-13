@@ -1,3 +1,14 @@
+function getApiBase() {
+  if (typeof window !== "undefined" && typeof window.NLP_API_BASE === "string") {
+    return window.NLP_API_BASE.trim().replace(/\/+$/, "");
+  }
+  if (typeof document !== "undefined") {
+    const meta = document.querySelector('meta[name="nlp-api-base"]')?.getAttribute("content");
+    if (meta && meta.trim()) return meta.trim().replace(/\/+$/, "");
+  }
+  return "";
+}
+
 export class ApiError extends Error {
   constructor(message, { code = "INTERNAL", status = 500, retryAfterMs = 1000 } = {}) {
     super(message);
@@ -8,9 +19,10 @@ export class ApiError extends Error {
 }
 
 async function requestJson(url, options = {}) {
+  const fullUrl = url.startsWith("http") ? url : `${getApiBase()}${url}`;
   let res;
   try {
-    res = await fetch(url, options);
+    res = await fetch(fullUrl, options);
   } catch (e) {
     if (e.name === "AbortError") throw e;
     throw new ApiError("Gagal memproses. Coba lagi.", { code: "NETWORK", status: 0 });
